@@ -72,6 +72,7 @@ async function mfLoad(){MF=await j("/api/import/manifest");const need=MF.items.f
   if(MF.root)$("#mfroot").textContent=MF.root;
   if(!MF.items.length){$("#mf").textContent="No files are waiting to be uploaded.";return}
   const nb=need.reduce((a,x)=>a+x.size,0);
+  if(need.length&&need.every(x=>x.bundle)){$("#mf").textContent="An update for the app is ready"+(MF.made?" ("+MF.made+")":"")+". Choose the project folder to load it and upload the new files.";$("#mfsteps").hidden=false;$("#mfpick").hidden=false;return}
   $("#mf").textContent=need.length?need.length+" of "+MF.items.length+" files still to upload ("+mb(nb)+")"+(MF.made?" · list made "+MF.made:""):"All "+MF.items.length+" files are uploaded.";
   $("#mfsteps").hidden=!need.length;$("#mfpick").hidden=!need.length}
 mfLoad().catch(e=>$("#mf").textContent="Couldn't check: "+e.message);
@@ -79,19 +80,25 @@ const mlog=t=>{const l=$("#mflog");l.hidden=false;l.textContent+=t+"\n";l.scroll
 const norm=p=>p.replace(/\\/g,"/").toLowerCase();
 $("#mfin").addEventListener("change",async e=>{
   const files=[...e.target.files];if(!files.length||!MF)return;
+  const set=t=>$("#mfst").textContent=t;let ok=0,fail=0,missing=[],stop=false;
+  for(let pass=0;pass<3&&!stop;pass++){
   const want=new Map();MF.items.filter(x=>!x.have).forEach(x=>want.set(norm(x.rel)+"|"+x.size,x));
   const found=[];const seen=new Set();
   for(const f of files){const parts=(f.webkitRelativePath||f.name).split("/");
     for(let i=0;i<parts.length;i++){const k=norm(parts.slice(i).join("/"))+"|"+f.size;const x=want.get(k);if(x&&!seen.has(x.aid)){seen.add(x.aid);found.push({x,f});break}}}
-  const missing=[...want.values()].filter(x=>!seen.has(x.aid));
-  const set=t=>$("#mfst").textContent=t;let ok=0,fail=0;
-  if(!found.length){set("None of the waiting files were found in that folder. Pick the "+($("#mfroot").textContent)+" folder itself.");$("#mfst").className="st err";return}
-  $("#mfst").className="st";
-  for(let i=0;i<found.length;i++){const {x,f}=found[i];$("#mfbar").style.width=(100*(i+1)/found.length)+"%";set("Uploading "+(i+1)+" of "+found.length+": "+x.name);
-    try{await j("/api/import/file/"+x.aid+"?name="+encodeURIComponent(x.name),{method:"PUT",body:f});ok++}
-    catch(er){if(er.code==="storage_full"){mlog("Cloud storage is full – stopped.");set("Stopped: cloud storage is full.");$("#mfst").className="st err";break}fail++;mlog("Failed: "+x.rel+" ("+er.message+")")}}
+  found.sort((a,b)=>(b.x.bundle?1:0)-(a.x.bundle?1:0));
+  missing=[...want.values()].filter(x=>!seen.has(x.aid));
+  if(!found.length){if(pass===0){set("None of the waiting files were found in that folder. Pick the "+($("#mfroot").textContent)+" folder itself.");$("#mfst").className="st err";return}break}
+  $("#mfst").className="st";let again=false;
+  for(let i=0;i<found.length;i++){const {x,f}=found[i];$("#mfbar").style.width=(100*(i+1)/found.length)+"%";set((x.bundle?"Updating records from ":"Uploading "+(i+1)+" of "+found.length+": ")+x.name);
+    try{const r=await j("/api/import/file/"+x.aid+"?name="+encodeURIComponent(x.name),{method:"PUT",body:f});
+      if(r.applied){const a=r.applied;mlog("Records updated: "+a.new+" new, "+a.updated+" updated"+(a.skipped&&a.skipped.length?", "+a.skipped.length+" left alone because they were changed in the app":"")+".");
+        MF=await j("/api/import/manifest");again=true;break}
+      ok++}
+    catch(er){if(er.code==="storage_full"){mlog("Cloud storage is full – stopped.");set("Stopped: cloud storage is full.");$("#mfst").className="st err";stop=true;break}fail++;mlog("Failed: "+x.rel+" ("+er.message+")")}}
+  if(!again)break}
   if(missing.length)mlog(missing.length+" listed file(s) weren't in the folder you picked, e.g. "+missing.slice(0,3).map(x=>x.rel).join("; "));
-  set("Finished. "+ok+" uploaded"+(fail?", "+fail+" failed – choose the folder again to retry":"")+(missing.length?", "+missing.length+" not found":"")+".");
+  if(!stop)set("Finished. "+ok+" uploaded"+(fail?", "+fail+" failed – choose the folder again to retry":"")+(missing.length?", "+missing.length+" not found":"")+".");
   await mfLoad();await refresh();
 });
 $("#f").addEventListener("change",async e=>{

@@ -5,6 +5,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
+const zlib = require("zlib");
 const { Pool } = require("pg");
 const { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
 const yauzl = require("yauzl");
@@ -86,6 +87,51 @@ function readBody(req, limit) {
 }
 const COLS = new Set(["itrs", "mivs", "ncrs", "defects", "packs", "settings"]);
 const okId = s => /^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(s);
+// QA folder update bundle: records, test packs, library and the file list, sent from the user's project folder via the Import page
+async function applyBundle(buf) {
+  const B = JSON.parse(zlib.brotliDecompressSync(Buffer.from(buf.toString("utf8").replace(/\s+/g, ""), "base64")));
+  B.manifest.items = B.manifest.items.map(([rel, size, aid]) => ({ rel, size, aid, name: rel.split("\\").pop() }));
+  const CUT = new Date(B.cut || "2026-11-17T00:00:00Z");
+  const live = new Map((await pool.query("SELECT col,id,data,updated_at FROM docs WHERE NOT deleted AND col IN ('itrs','packs','settings')")).rows.map(r => [r.col + "/" + r.id, r]));
+  const recs = [], skip = [];
+  for (const id in B.packs_patch || {}) {
+    const L = live.get("packs/" + id); if (!L) { skip.push(id + " (pack missing)"); continue; }
+    const pt = B.packs_patch[id]; const data = JSON.parse(JSON.stringify(L.data)); const cur = data.docs || [];
+    let docs = cur.filter(x => !pt.remove.includes(x.aid)).concat(pt.add.filter(a => !cur.some(x => x.aid === a.aid)));
+    const pos = a => { const i = pt.order.indexOf(a); return i < 0 ? 1e9 : i; };
+    docs = docs.map((x, i) => [x, i]).sort((a, b) => pos(a[0].aid) - pos(b[0].aid) || a[1] - b[1]).map(x => x[0]);
+    data.docs = docs; data.updatedAt = new Date().toISOString(); recs.push({ col: "packs", id, data });
+  }
+  for (const d of B.itrs || []) {
+    const L = live.get("itrs/" + d.id);
+    if (L && new Date(L.updated_at) > CUT) { skip.push(d.id + " (changed in the app " + L.updated_at.toISOString().slice(0, 10) + ")"); continue; }
+    if (L) { // keep anything added in the app since the export
+      const ld = L.data || {}; const have = new Set((d.data.files || []).map(f => f.aid));
+      for (const f of ld.files || []) if (!have.has(f.aid)) { const g = Object.assign({}, f); if (g.cat === "Issued ITR") { g.cat = "Superseded ITR"; g.name = String(g.name).replace(/^Issued ITR/, "Earlier ITR"); } d.data.files.push(g); }
+      if ((ld.photos || []).length > (d.data.photos || []).length) d.data.photos = ld.photos;
+    }
+    recs.push(d);
+  }
+  const st = (live.get("settings/project") || {}).data || {};
+  const lib = JSON.parse(JSON.stringify(st.library || []));
+  for (const u of B.lib || []) {
+    const e = u.entry; if (lib.some(x => x.aid === e.aid)) continue; const re = new RegExp(u.match, "i");
+    for (const x of lib) if (x.cat === "Registers" && re.test(x.name || "")) { x.cat = "Superseded registers"; x.note = ((x.note || "") + " · replaced by " + e.name).replace(/^ · /, ""); }
+    lib.push(e);
+  }
+  const ns = Object.assign({}, st, { library: lib }, B.testpacks ? { testpacks: B.testpacks } : {});
+  const c = await pool.connect();
+  const up = "INSERT INTO docs (col,id,data,deleted,seq,updated_at) VALUES ($1,$2,$3,false,nextval('doc_seq'),now()) ON CONFLICT (col,id) DO UPDATE SET data=$3, deleted=false, seq=nextval('doc_seq'), updated_at=now()";
+  try {
+    await c.query("BEGIN");
+    for (const d of recs) await c.query(up, [d.col, d.id, d.data]);
+    await c.query(up, ["settings", "project", ns]);
+    await c.query("INSERT INTO config (key,value) VALUES ('import_manifest',$1) ON CONFLICT (key) DO UPDATE SET value=$1", [JSON.stringify(B.manifest)]);
+    await c.query("COMMIT");
+  } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); }
+  const nNew = recs.filter(d => !live.has(d.col + "/" + d.id)).length;
+  return { records: recs.length, new: nNew, updated: recs.length - nNew, skipped: skip, files: B.manifest.items.length };
+}
 async function usedBytes() { const r = await pool.query("SELECT coalesce(sum(size),0)::bigint AS b, count(*)::int AS n FROM files"); return { bytes: Number(r.rows[0].b), files: r.rows[0].n }; }
 
 async function putFile(aid, buf, type) {
@@ -237,6 +283,9 @@ async function handle(req, res) {
   if (im && req.method === "PUT") {
     const type = typeOf(String(u.searchParams.get("name") || "")) || "application/octet-stream";
     const buf = await readBody(req, 80 * 1024 * 1024);
+    const mr = await pool.query("SELECT value FROM config WHERE key='import_manifest'");
+    const mv = mr.rows[0] && mr.rows[0].value;
+    if (mv && mv.bundle && mv.bundle === im[1]) return send(res, 200, { ok: true, size: buf.length, applied: await applyBundle(buf) });
     const used = await usedBytes();
     const had = await pool.query("SELECT size FROM files WHERE aid=$1", [im[1]]);
     if (used.bytes - (had.rows[0] ? Number(had.rows[0].size) : 0) + buf.length > QUOTA) return send(res, 507, { error: "storage_full", message: "Cloud storage is full." });
