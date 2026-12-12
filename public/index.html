@@ -295,6 +295,11 @@ details.grp[open]>summary.gh{background:var(--label);border-left-color:var(--red
 details.grp:has(>summary.gh)[open]{border-color:var(--ink-3) var(--ink-3) var(--ink-3) var(--red);border-left-width:5px}
 details.grp:has(>summary.gh)[open]>summary.gh{margin-left:-5px}
 .gh .gt{flex:1 1 auto;min-width:0}
+.gh .gm{display:block;font-weight:400;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+details.grp>.alist{border:0}
+details.grp>.alist .aitem:last-child{border-bottom:0}
+details.grp>.tablebox{border:0}
+.agrp .docs:has(>details.grp>summary.gh){padding:10px;background:var(--ground)}
 .gh .gc{font-family:var(--f-mono);font-size:12px;font-weight:600;line-height:1;background:var(--ink);color:var(--sheet);border-radius:999px;padding:4px 9px;min-width:30px;text-align:center}
 .gh .gx{width:10px;height:10px;border-right:2.5px solid var(--ink-2);border-bottom:2.5px solid var(--ink-2);transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform .15s}
 details.grp[open]>summary.gh .gx{transform:rotate(45deg);margin-top:-5px}
@@ -854,9 +859,14 @@ function itrTypes(){const m=new Map();Object.keys(TPL).forEach(k=>m.set(k,TPL[k]
 function areaGroups(list){const st=sett().areas;const key=r=>r.area||"No area";const seen=[...new Set(list.map(key))];
   const order=st.filter(a=>seen.includes(a)).concat(seen.filter(a=>!st.includes(a)&&a!=="No area").sort(),seen.includes("No area")?["No area"]:[]);
   return order.map(a=>({a,xs:list.filter(r=>key(r)===a)}))}
+/* ITRs grouped under their ITR type headings (ITRs tab and job packs) */
+const grpOpen=(k,def)=>S.openGrp[k]!==undefined?!!S.openGrp[k]:def;
+function typeGroups(list){const key=r=>r.tpl||"Other";return [...new Set(list.map(key))].sort().map(t=>({t,xs:list.filter(r=>key(r)===t).sort(byNoAsc)}))}
+function typeHead(t,xs){const done=xs.filter(r=>{const s=itrState(r).s;return s==="FCS complete"||s==="Closed"}).length;const nm=tname(xs[0]);
+  return '<summary class="gh"><span class="gt"><span class="mono">'+esc(t)+'</span>'+(nm&&nm!==t?' · '+esc(nm):"")+'<span class="gm">'+done+' of '+xs.length+' FCS complete or closed</span></span><span class="gc">'+xs.length+'</span><span class="gx" aria-hidden="true"></span></summary>'}
 function areaBlock(kind,a,xs,head,rowsHtml,forceOpen){const k=kind+"|area|"+a;const done=xs.filter(r=>{const s=itrState(r).s;return s==="FCS complete"||s==="Closed"}).length;
   const open=forceOpen||S.openGrp[k];
-  return '<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(a)+'</span><span class="am">'+xs.length+' '+(kind==="welds"?"weld":"ITR")+(xs.length>1?"s":"")+' · '+done+' FCS complete or closed</span></summary><div class="tablebox"><table class="reg"><thead><tr>'+head+'</tr></thead><tbody>'+rowsHtml+'</tbody></table></div></details>'}
+  return '<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(a)+'</span><span class="am">'+xs.length+' '+(kind==="welds"?"weld":"ITR")+(xs.length>1?"s":"")+' · '+done+' FCS complete or closed</span></summary>'+(head===null?rowsHtml:'<div class="tablebox"><table class="reg"><thead><tr>'+head+'</tr></thead><tbody>'+rowsHtml+'</tbody></table></div>')+'</details>'}
 function areaToggle(kind,groups){return groups.length>1?'<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="'+kind+'" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="'+kind+'" data-o="">Hide all areas</button></div>':""}
 function viewItrs(){
   const rows=S.itrs.map(r=>({r,x:itrState(r)}));
@@ -873,9 +883,10 @@ function viewItrs(){
   const row=r=>{const x=xm.get(r);const pct=x.total?Math.round(x.done/x.total*100):0;const np=(r.photos||[]).length,nf=(r.files||[]).length;
     return '<tr data-act="open" data-c="itrs" data-id="'+r.id+'"><td class="no">'+esc(r.no)+exTag(r)+'</td><td><span class="mono">'+esc(r.tpl)+'</span><div class="sub">'+esc(tname(r))+'</div></td><td>'+esc(r.title||"—")+'<div class="sub mono">'+esc([r.tag,r.drawing].filter(Boolean).join(" · "))+'</div>'+(np||nf?'<div class="sub">'+(np?np+" photo"+(np>1?"s":""):"")+(np&&nf?" · ":"")+(nf?nf+" document"+(nf>1?"s":""):"")+'</div>':"")+'</td><td class="mono">'+au(r.date)+'</td><td>'+(x.issued?'<span class="flag blu">SIGNED PDF</span>':'<div class="prog"><div class="pb"><i style="width:'+pct+'%"></i></div><span class="mono">'+x.done+'/'+x.total+'</span></div>')+(x.fail?'<span class="flag red">FAIL</span>':"")+'</td><td>'+pill(x.s)+'</td></tr>'};
   h+=areaToggle("itrs",groups);
-  groups.forEach(({a,xs})=>{const types=[...new Set(xs.map(r=>r.tpl))].sort();let rows="";
-    types.forEach(t=>{const ts=xs.filter(r=>r.tpl===t).sort(byNoAsc);rows+='<tr class="tgrp"><td colspan="6">'+esc(t)+' · '+esc(tname(ts[0]))+' · '+ts.length+'</td></tr>'+ts.map(row).join("")});
-    h+=areaBlock("itrs",a,xs,'<th>ITR no.</th><th>Type</th><th>Description</th><th>Date</th><th>Progress</th><th>Status</th>',rows,filt||groups.length===1)});
+  const TH='<th>ITR no.</th><th>Type</th><th>Description</th><th>Date</th><th>Progress</th><th>Status</th>';
+  groups.forEach(({a,xs})=>{const body='<div class="docs">'+typeGroups(xs).map(({t,xs:ts})=>{const k="itrs|type|"+a+"|"+t;const op=filt||grpOpen(k,ts.length<=8);
+      return '<details class="grp" data-grp="'+esc(k)+'"'+(op?" open":"")+'>'+typeHead(t,ts)+'<div class="tablebox"><table class="reg"><thead><tr>'+TH+'</tr></thead><tbody>'+ts.map(row).join("")+'</tbody></table></div></details>'}).join("")+'</div>';
+    h+=areaBlock("itrs",a,xs,null,body,filt||groups.length===1)});
   return h}
 
 function filteredItrs(){const tf=S.fil.itrTpl||"";return S.itrs.filter(r=>{const x=itrState(r);return (!S.fil.itr||x.s===S.fil.itr)&&(!tf||r.tpl===tf)&&hit(r,["no","title","area","drawing","tag","tpl","tplName","data.weldNo","data.welder","data.miv","inspector"])}).sort(byNoDesc)}
@@ -1025,8 +1036,10 @@ function viewPack(){
   add("ps-pack","Packing list",((p.packing||[]).length?'<div class="tablebox"><table class="reg tight"><thead><tr>'+PACK_COLS.map(c=>'<th>'+esc(c[1])+'</th>').join("")+'</tr></thead><tbody>'+p.packing.map(r=>'<tr style="cursor:default">'+PACK_COLS.map(c=>'<td class="'+(c[0]==="desc"?"":"mono")+'">'+esc(r[c[0]]||"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':"")+(pl.length?'<div style="margin-top:8px">'+docsGrouped(pl,["Packing lists"],{q})+'</div>':""),!q&&((p.packing||[]).length||pl.length));
   const rest=d.filter(x=>!DRAW_CATS.concat(["Model shots","Bolt tension specs","Packing lists"]).includes(x.cat));
   add("ps-docs","ITPs & other",docsGrouped(rest,["ITPs","SWMS / TRA","Other"],{q}),rest.length>0&&(!q||rest.some(f=>docHit(f,q))));
-  const itrs=S.itrs.filter(r=>r.area===p.area).sort(byNoDesc);
-  add("ps-itrs","ITRs in this area",'<div class="alist">'+itrs.slice(0,30).map(r=>{const x=itrState(r);return '<button class="aitem" data-act="open" data-c="itrs" data-id="'+r.id+'"><span class="flag">'+esc(r.tpl)+'</span><span><span class="t">'+esc(r.no)+' '+esc(r.title||"")+'</span><br><span class="s">'+esc(x.s)+' · '+x.done+'/'+x.total+' checks'+(r.tag?" · "+esc(r.tag):"")+'</span></span></button>'}).join("")+'</div>',!q0&&itrs.length>0);
+  const itrs=S.itrs.filter(r=>r.area===p.area);
+  const itrBtn=r=>{const x=itrState(r);return '<button class="aitem" data-act="open" data-c="itrs" data-id="'+r.id+'"><span class="flag">'+esc(r.tpl)+'</span><span><span class="t">'+esc(r.no)+' '+esc(r.title||"")+'</span><br><span class="s">'+esc(x.s)+(x.issued?" · signed PDF":" · "+x.done+"/"+x.total+" checks")+(r.tag?" · "+esc(r.tag):"")+'</span></span></button>'};
+  add("ps-itrs","ITRs in this area · "+itrs.length,'<div class="docs">'+typeGroups(itrs).map(({t,xs})=>{const k=p.slug+"|itr|"+t;const op=grpOpen(k,xs.length<=8);
+    return '<details class="grp" data-grp="'+esc(k)+'"'+(op?" open":"")+'>'+typeHead(t,xs)+'<div class="alist">'+xs.map(itrBtn).join("")+'</div></details>'}).join("")+'</div>',!q0&&itrs.length>0);
   add("ps-contacts","Contacts",'<div class="notes">'+notesHtml(p.contacts)+'</div>',!q0&&!!(p.contacts||"").trim());
   if(S.canEdit&&!q0)add("ps-qr","QR code",qrPanel(p),true);
   let h='<div class="phero"><div style="min-width:0"><div class="ey">Area job pack · '+esc(st.project)+'</div><h1>'+esc(p.name)+'</h1></div><div class="toolbar" style="margin:0">'+(S.canWrite?'<button class="btn ghost sm" data-act="nav" data-v="packs">'+icon("back")+'All packs</button>':"")+(S.canEdit?'<button class="btn sm" style="background:#fff;color:#141414;border-color:#fff" data-act="open" data-c="packs" data-id="'+p.id+'">Edit pack</button>':"")+'</div></div>';
