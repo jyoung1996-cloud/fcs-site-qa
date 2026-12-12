@@ -23,16 +23,27 @@ ol{margin:6px 0 0;padding-left:20px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 .bar{height:10px;background:var(--label);margin:10px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--pass);transition:width .2s}
 .st{font-size:14px;color:var(--ink-2)}
-#log{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:240px;overflow:auto;background:var(--ground);border:1px solid var(--line);padding:8px;margin-top:8px;white-space:pre-wrap}
+#log,.log{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:240px;overflow:auto;background:var(--ground);border:1px solid var(--line);padding:8px;margin-top:8px;white-space:pre-wrap}
 .err{color:var(--red);font-weight:700}
 a{color:inherit}
 </style>
 </head>
 <body>
-<header><span class="logo"><img src="/logo.png" alt="FCS"></span><span><b>FCS Site QA</b><span>Import from the claude.ai app</span></span></header>
+<header><span class="logo"><img src="/logo.png" alt="FCS"></span><span><b>FCS Site QA</b><span>Import records and files</span></span></header>
 <main>
 <h1>Import records and files</h1>
-<div class="box"><h2>How it works</h2>
+<div class="box"><h2>Upload from your project folder</h2>
+<div id="mf" class="st">Checking which files the app is waiting for…</div>
+<ol id="mfsteps" hidden>
+<li>Press <b>Choose project folder</b> and pick <b id="mfroot">DESAL PROJECT BELMONT</b> on your computer (OneDrive › Documents). If the browser asks whether to upload the files, press <b>Upload</b>: only the files listed for the app are sent, nothing else leaves your computer.</li>
+<li>Keep this page open until it says <b>Finished</b>. If it stops, choose the folder again: anything already uploaded is skipped.</li>
+</ol>
+<label class="pick" id="mfpick" hidden>Choose project folder<input id="mfin" type="file" webkitdirectory directory multiple></label>
+<div class="bar" aria-hidden="true"><i id="mfbar"></i></div>
+<div id="mfst" class="st" role="status" aria-live="polite"></div>
+<div id="mflog" class="log" hidden></div>
+</div>
+<div class="box"><h2>Or import exported files (zip / json)</h2>
 <ol>
 <li>Press <b>Choose files</b> and select every file named <b>FCS-cloud-…</b> (the data file and all the zip parts). You can select them all at once.</li>
 <li>Keep this page open until it says <b>Finished</b>. If it stops, open it again and choose the same files: anything already in the cloud is skipped.</li>
@@ -56,6 +67,33 @@ async function refresh(){const h=await j("/api/import/have");have=new Set(h.file
   const d=(h.docs||[]).map(x=>x.n+" "+x.col).join(", ")||"no records";
   $("#now").textContent=d+" · "+h.usage.files+" files, "+mb(h.usage.bytes)+" of "+mb(h.quota)+" used";}
 refresh().catch(e=>$("#now").textContent="Couldn't check: "+e.message);
+let MF=null;
+async function mfLoad(){MF=await j("/api/import/manifest");const need=MF.items.filter(x=>!x.have);
+  if(MF.root)$("#mfroot").textContent=MF.root;
+  if(!MF.items.length){$("#mf").textContent="No files are waiting to be uploaded.";return}
+  const nb=need.reduce((a,x)=>a+x.size,0);
+  $("#mf").textContent=need.length?need.length+" of "+MF.items.length+" files still to upload ("+mb(nb)+")"+(MF.made?" · list made "+MF.made:""):"All "+MF.items.length+" files are uploaded.";
+  $("#mfsteps").hidden=!need.length;$("#mfpick").hidden=!need.length}
+mfLoad().catch(e=>$("#mf").textContent="Couldn't check: "+e.message);
+const mlog=t=>{const l=$("#mflog");l.hidden=false;l.textContent+=t+"\n";l.scrollTop=l.scrollHeight};
+const norm=p=>p.replace(/\\/g,"/").toLowerCase();
+$("#mfin").addEventListener("change",async e=>{
+  const files=[...e.target.files];if(!files.length||!MF)return;
+  const want=new Map();MF.items.filter(x=>!x.have).forEach(x=>want.set(norm(x.rel)+"|"+x.size,x));
+  const found=[];const seen=new Set();
+  for(const f of files){const parts=(f.webkitRelativePath||f.name).split("/");
+    for(let i=0;i<parts.length;i++){const k=norm(parts.slice(i).join("/"))+"|"+f.size;const x=want.get(k);if(x&&!seen.has(x.aid)){seen.add(x.aid);found.push({x,f});break}}}
+  const missing=[...want.values()].filter(x=>!seen.has(x.aid));
+  const set=t=>$("#mfst").textContent=t;let ok=0,fail=0;
+  if(!found.length){set("None of the waiting files were found in that folder. Pick the "+($("#mfroot").textContent)+" folder itself.");$("#mfst").className="st err";return}
+  $("#mfst").className="st";
+  for(let i=0;i<found.length;i++){const {x,f}=found[i];$("#mfbar").style.width=(100*(i+1)/found.length)+"%";set("Uploading "+(i+1)+" of "+found.length+": "+x.name);
+    try{await j("/api/import/file/"+x.aid+"?name="+encodeURIComponent(x.name),{method:"PUT",body:f});ok++}
+    catch(er){if(er.code==="storage_full"){mlog("Cloud storage is full – stopped.");set("Stopped: cloud storage is full.");$("#mfst").className="st err";break}fail++;mlog("Failed: "+x.rel+" ("+er.message+")")}}
+  if(missing.length)mlog(missing.length+" listed file(s) weren't in the folder you picked, e.g. "+missing.slice(0,3).map(x=>x.rel).join("; "));
+  set("Finished. "+ok+" uploaded"+(fail?", "+fail+" failed – choose the folder again to retry":"")+(missing.length?", "+missing.length+" not found":"")+".");
+  await mfLoad();await refresh();
+});
 $("#f").addEventListener("change",async e=>{
   const files=[...e.target.files];if(!files.length)return;
   const data=files.filter(f=>/\.json$/i.test(f.name)),zips=files.filter(f=>/\.zip$/i.test(f.name));

@@ -210,6 +210,14 @@ async function handle(req, res) {
   if (p === "/import") return send(res, 200, IMPORT_HTML, "text/html; charset=utf-8");
 
   // one-off import of records and files exported from the claude.ai app
+  // files the QA folder sync wants uploaded from the user's computer (set by the admin as config 'import_manifest')
+  if (p === "/api/import/manifest") {
+    const r = await pool.query("SELECT value FROM config WHERE key='import_manifest'");
+    const m = (r.rows[0] && r.rows[0].value) || { items: [] };
+    const have = new Set((await pool.query("SELECT aid FROM files")).rows.map(x => x.aid));
+    const items = (m.items || []).map(x => Object.assign({}, x, { have: have.has(x.aid) }));
+    return send(res, 200, { root: m.root || "", made: m.made || "", items, usage: await usedBytes(), quota: QUOTA });
+  }
   if (p === "/api/import/have") { const r = await pool.query("SELECT aid FROM files"); const d = await pool.query("SELECT col, count(*)::int AS n FROM docs WHERE NOT deleted GROUP BY col"); return send(res, 200, { files: r.rows.map(x => x.aid), docs: d.rows, usage: await usedBytes(), quota: QUOTA }); }
   if (p === "/api/import/docs" && req.method === "POST") {
     const docs = JSON.parse((await readBody(req, 50 * 1024 * 1024)).toString("utf8"));
@@ -228,7 +236,7 @@ async function handle(req, res) {
   let im = p.match(/^\/api\/import\/file\/([0-9a-f]{32})$/);
   if (im && req.method === "PUT") {
     const type = typeOf(String(u.searchParams.get("name") || "")) || "application/octet-stream";
-    const buf = await readBody(req, 25 * 1024 * 1024);
+    const buf = await readBody(req, 80 * 1024 * 1024);
     const used = await usedBytes();
     const had = await pool.query("SELECT size FROM files WHERE aid=$1", [im[1]]);
     if (used.bytes - (had.rows[0] ? Number(had.rows[0].size) : 0) + buf.length > QUOTA) return send(res, 507, { error: "storage_full", message: "Cloud storage is full." });
