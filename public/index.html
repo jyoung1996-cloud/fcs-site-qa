@@ -305,7 +305,7 @@ table.reg tbody tr.tgrp:hover td{background:var(--label)}
 .ptabs button .mono{font-size:12px;font-weight:500}
 .ptabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--red)}
 .ptabs button:hover{color:var(--ink)}
-details.tpk>summary{display:grid;grid-template-columns:170px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:10px 12px;min-height:52px}
+details.tpk>summary{display:grid;grid-template-columns:96px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:10px 12px;min-height:52px}
 details.tpk>summary::after{font-size:12.5px}
 details.tpk[open]>summary{background:var(--label)}
 .tpk .tpn{font-weight:700;font-size:14px;color:var(--ink)}
@@ -1052,75 +1052,72 @@ function viewDrawings(){
 
 /* ---------- pressure testing: test packs, marked-up P&IDs, EF weld log ---------- */
 const PT_VIEWS=["pressure","ptpid","welds"];
-const PT_AREA_ORDER=["MF Area","MF Trench","CF Area","MF CIP","RO Pass 1","RO Pass 2","RO CIP"];
+const PT_AREAS={CF:"CF Area",CIP:"CIP areas (MF & RO)",MF:"MF Area",TR:"MF Trench Area",R1:"RO Pass 1",R2:"RO Pass 2"};
+const PT_MARK=["Pressure test mark-ups","Flange tag mark-ups"];
 const PT_PID_CATS=["Pressure test mark-ups","Flange tag mark-ups","P&ID weld mark-ups"];
 function tpData(){return sett().testpacks||{}}
-function tpItems(){return (tpData().items||[]).filter(t=>t&&t.tp&&String(t.status||"").toLowerCase()!=="superseded")}
+function tpItems(){return (tpData().items||[]).slice()}
 const tpRes=t=>{const v=String(t.status||"").toLowerCase();return v.startsWith("pass")?["done","Passed"]:v.startsWith("fail")?["bad","Failed"]:["open","Not tested"]};
-const tpFiles=(t,k)=>(t[k]||[]).filter(f=>f&&f.aid);
-/* every current mark-up file once (shared sheets appear under several test packs) */
-function ptMarkDocs(cats){cats=cats||PT_PID_CATS;const out=[],seen=new Set();
-  const add=(f,cat,area,tp)=>{if(!f||!f.aid||seen.has(f.aid)||!cats.includes(cat))return;seen.add(f.aid);out.push({f:Object.assign({cat},f),area,tp})};
-  tpItems().forEach(t=>{tpFiles(t,"pid").forEach(f=>add(f,"Pressure test mark-ups",t.area,t.tp));tpFiles(t,"tag").forEach(f=>add(f,"Flange tag mark-ups",t.area,t.tp))});
-  S.packs.forEach(p=>(p.docs||[]).forEach(f=>{if(f.cat==="P&ID weld mark-ups")add(f,f.cat,p.name,"")}));
-  return out}
-const inCloud=f=>!!f&&!!f.aid&&(!window.__CLOUD_FILES||!!f.st||window.__CLOUD_FILES.has(f.aid));
-function ptTabs(cur){const t=[["pressure","Test packs",tpItems().length],["ptpid","Marked-up P&IDs",ptMarkDocs().length],["welds","EF weld log",S.itrs.filter(r=>r.tpl==="M1.T092").length]];
+function ptMarkDocs(cats){const out=[];S.packs.slice().sort((a,b)=>String(a.name).localeCompare(b.name)).forEach(p=>(p.docs||[]).forEach(f=>{if((cats||PT_MARK).includes(f.cat))out.push({f,p})}));return out}
+/* does a document name cover this test pack? Handles "TP-SW-PE1-2307 to 2312", "TP-SW-2307-2312" and "TP-FIL-4131" */
+function tpCovers(name,tp){const m=String(tp||"").match(/^TP-([A-Z]+)-PE1-(\d{4})/);if(!m)return false;const n=+m[2];
+  const re=new RegExp("TP-"+m[1]+"-(?:PE1-)?(\\d{4})(?:\\s*(?:to|-)\\s*(\\d{4}))?(?!\\d)","g");let x;
+  while((x=re.exec(String(name||"")))){const a=+x[1],b=x[2]?+x[2]:a;if(n>=Math.min(a,b)&&n<=Math.max(a,b))return true}return false}
+const inCloud=f=>!!f&&!!f.aid&&(!window.__CLOUD_FILES||!f.st&&window.__CLOUD_FILES.has(f.aid)||!!f.st);
+function ptTabs(cur){const t=[["pressure","Test packs",tpItems().length],["ptpid","Marked-up P&IDs",ptMarkDocs(PT_PID_CATS).length],["welds","EF weld log",S.itrs.filter(r=>r.tpl==="M1.T092").length]];
   return '<div class="ptabs" role="tablist" aria-label="Pressure testing">'+t.map(([v,l,n])=>'<button role="tab" data-act="nav" data-v="'+v+'" aria-selected="'+(cur===v)+'">'+esc(l)+' <span class="mono">'+n+'</span></button>').join("")+'</div>'}
 function ptHead(cur,sub,actions){return head("Pressure testing",sub,actions)+ptTabs(cur)}
 function tpDocRow(f,label,ico,meta){if(!f||!f.aid)return "";const ok=inCloud(f);const u=fUrl(f);
   return '<div class="doc"><div class="ico">'+esc(ico)+'</div><div style="min-width:0">'+(ok?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label)+'</a>':'<span class="nolink">'+esc(label)+'</span>')+'<div class="meta">'+esc([meta||"",kb(f.size),ok?"":"not uploaded to the cloud yet"].filter(Boolean).join(" · "))+'</div></div><div class="acts">'+(ok?'<a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a>':"")+'</div></div>'}
-const fdate=f=>f&&f.saved?"Saved "+f.saved:"";
 function viewPressure(){
   const D=tpData();const items=tpItems();
-  let h=ptHead("pressure","Hydrostatic test packs by area, from the FCS pressure test register. Each pack has its current P&ID mark-up, flange tag mark-up, field EF weld map and, once tested, the signed M1.T090 ITR.","");
+  let h=ptHead("pressure","Hydrostatic test packs by area. Each pack has its print pack (summary, test pack sheet, marked-up P&IDs, flange tags, isos and weld map), the test pack sheet on its own, and the P&ID and flange tag mark-ups.","");
   if(!S.loaded)return h+loadingOr("");
   if(!items.length)return h+emptyState("No test packs yet","Test packs appear here once they are loaded from the QA folder.");
-  const q=(S.tq||"").trim().toLowerCase().replace(/[\s-]+/g,"");
-  const L=items.filter(t=>!q||[t.tp,t.desc,t.lines,t.pids,t.area].concat(["pid","tag","map","itr"].flatMap(k=>tpFiles(t,k).map(f=>f.name))).join(" ").toLowerCase().replace(/[\s-]+/g,"").includes(q));
+  const marks=ptMarkDocs();
+  const q=(S.tq||"").trim().toLowerCase();
+  const rows=items.map(t=>{const ms=marks.filter(o=>tpCovers(o.f.name,t.tp));return {t,pid:ms.filter(o=>o.f.cat==="Pressure test mark-ups"),tag:ms.filter(o=>o.f.cat==="Flange tag mark-ups")}});
+  const L=rows.filter(({t,pid,tag})=>!q||[t.pt,t.tp,t.desc,t.lines,t.pids,PT_AREAS[t.area]].concat(pid.concat(tag).map(o=>o.f.name)).join(" ").toLowerCase().replace(/[\s-]+/g,"").includes(q.replace(/[\s-]+/g,"")));
   const passed=items.filter(t=>tpRes(t)[1]==="Passed").length,failed=items.filter(t=>tpRes(t)[1]==="Failed").length;
-  const marks=items.reduce((n,t)=>n+tpFiles(t,"pid").length,0);
-  h+='<div class="tb" style="margin-bottom:16px"><div><div class="k">Test packs</div><div class="v mono">'+items.length+'</div></div><div><div class="k">Tests passed</div><div class="v mono">'+passed+' of '+items.length+(failed?' · '+failed+' failed':'')+'</div></div><div><div class="k">P&amp;ID mark-ups</div><div class="v mono">'+marks+'</div></div><div><div class="k">Register</div><div class="v mono">'+esc(D.registerShort||"—")+'</div></div></div>';
-  h+='<div class="toolbar">'+searchBoxId("tq","Search TP no., line no. or P&ID sheet",S.tq||"")+'</div>';
-  if(!L.length)return h+emptyState("No test packs match","Try part of the TP number, e.g. 5262, a line number, or a P&ID sheet, e.g. 16411-113.");
-  const areas=PT_AREA_ORDER.filter(a=>L.some(t=>t.area===a)).concat([...new Set(L.map(t=>t.area))].filter(a=>!PT_AREA_ORDER.includes(a)));
+  h+='<div class="tb" style="margin-bottom:16px"><div><div class="k">Test packs</div><div class="v mono">'+items.length+'</div></div><div><div class="k">Tests passed</div><div class="v mono">'+passed+' of '+items.length+(failed?' · '+failed+' failed':'')+'</div></div><div><div class="k">P&amp;ID mark-ups</div><div class="v mono">'+marks.filter(o=>o.f.cat==="Pressure test mark-ups").length+'</div></div><div><div class="k">Packs dated</div><div class="v mono">'+esc(D.dated||"—")+'</div></div></div>';
+  h+='<div class="toolbar">'+searchBoxId("tq","Search PT no., TP no., line no. or P&ID",S.tq||"")+(D.all&&inCloud(D.all)?'<a class="btn ghost" href="'+esc(fUrl(D.all))+'" target="_blank" rel="noopener">'+icon("dl")+'All test pack sheets (one PDF)</a>':"")+'</div>';
+  if(!L.length)return h+emptyState("No test packs match","Try the PT number, e.g. CIP-10, a line number, e.g. 5262, or a P&ID sheet, e.g. 16411-113.");
+  const areas=Object.keys(PT_AREAS).filter(a=>L.some(o=>o.t.area===a)).concat([...new Set(L.map(o=>o.t.area))].filter(a=>!PT_AREAS[a]));
   const filt=!!q;
   if(areas.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="pt" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="pt" data-o="">Hide all areas</button></div>';
-  areas.forEach(a=>{const xs=L.filter(t=>t.area===a);const k="pt|area|"+a;const open=filt||areas.length===1||S.openGrp[k];
-    const nP=xs.filter(t=>tpRes(t)[1]==="Passed").length;
-    const body=xs.map(t=>{const kk="pt|pack|"+t.tp;const o2=filt&&xs.length<=3||S.openGrp[kk];
+  areas.forEach(a=>{const xs=L.filter(o=>o.t.area===a);const k="pt|area|"+a;const open=filt||areas.length===1||S.openGrp[k];
+    const body=xs.map(({t,pid,tag})=>{const kk="pt|pack|"+t.pt;const o2=filt&&xs.length<=3||S.openGrp[kk];
       const pres=t.test?t.test+" bar.g":"";
-      let b='<div class="tp-meta">'+[t.lines?'<div><span class="k">Lines</span>'+esc(t.lines)+'</div>':"",t.pids?'<div><span class="k">P&amp;IDs</span>'+esc(t.pids)+'</div>':"",
-        t.test?'<div><span class="k">Pressure</span>'+(t.op?'Operating '+esc(t.op)+' bar.g · ':'')+'test '+esc(t.test)+' bar.g'+(t.kpa?' ('+esc(t.kpa)+' kPa)':"")+(t.hold?' · '+esc(t.hold):"")+'</div>':"",
-        t.method?'<div><span class="k">Method</span>'+esc(t.method)+'</div>':"",t.exz?'<div><span class="k">Exclusion</span>'+esc(t.exz)+'</div>':"",
-        '<div><span class="k">Test</span>'+esc([tpRes(t)[1]+(t.date?" "+t.date:""),t.pic?"person in charge "+t.pic:"",t.witness?"witnessed by "+t.witness:""].filter(Boolean).join(" · "))+'</div>'].join("")+'</div>';
-      const itr=tpFiles(t,"itr");if(itr.length)b+='<div class="cat-h">Pressure test ITR (M1.T090)</div>'+itr.map(f=>tpDocRow(f,f.name,"ITR",fdate(f))).join("");
-      const pid=tpFiles(t,"pid");b+='<div class="cat-h">Marked-up P&amp;IDs · '+pid.length+'</div>'+(pid.length?pid.map(f=>tpDocRow(f,f.name,"TEST",fdate(f))).join(""):'<p class="hint" style="margin:8px 12px">No current P&amp;ID mark-up in the Pressure Testing folder.</p>');
-      const tag=tpFiles(t,"tag");if(tag.length)b+='<div class="cat-h">Flange tag mark-up</div>'+tag.map(f=>tpDocRow(f,f.name,"TAG",fdate(f))).join("");
-      const map=tpFiles(t,"map");if(map.length)b+='<div class="cat-h">Field EF weld map</div>'+map.map(f=>tpDocRow(f,f.name,"WELD",fdate(f))).join("");
-      return '<details class="grp tpk" data-grp="'+esc(kk)+'"'+(o2?" open":"")+'><summary><span class="tpn mono">'+esc(t.tp)+'</span><span class="tpd"><span class="s">'+esc(t.desc||"")+'</span></span><span class="tpp mono">'+esc(pres)+'</span><span class="st '+tpRes(t)[0]+'">'+tpRes(t)[1]+'</span></summary><div class="tp-body">'+b+'</div></details>'}).join("");
-    h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(a)+'</span><span class="am">'+xs.length+' test pack'+(xs.length>1?"s":"")+(nP?' · '+nP+' passed':'')+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
-  h+='<p class="hint">From '+esc(D.register||"the FCS pressure test register")+'. Mark-ups and weld maps are the newest copies in the DESAL PROJECT BELMONT Pressure Testing and Welding folders as at '+esc(D.dated||"the last sync")+'. Superseded mark-ups and the November print packs are no longer listed. Check the revision before you test.</p>';
+      let b='<div class="tp-meta">'+[t.lines?'<div><span class="k">Lines</span>'+esc(t.lines)+'</div>':"",t.pids?'<div><span class="k">P&amp;IDs</span>'+esc(t.pids)+'</div>':"",t.test?'<div><span class="k">Pressure</span>Operating '+esc(t.op||"—")+' bar.g · test '+esc(t.test)+' bar.g'+(t.kpa?' ('+esc(t.kpa)+' kPa)':"")+(t.hold?' · hold '+esc(t.hold)+' min':"")+'</div>':"",t.rev?'<div><span class="k">Pack</span>'+esc(t.rev)+'</div>':"",'<div><span class="k">Test</span>'+esc([tpRes(t)[1]+(t.date?" "+t.date:""),t.pic?"person in charge "+t.pic:"",t.witness?"witnessed by "+t.witness:"",t.t090?"M1.T090 "+t.t090:""].filter(Boolean).join(" · "))+'</div>'].join("")+'</div>';
+      b+=tpDocRow(t.pack,t.pt+" print pack","PACK","Full pack to print and take to the test");
+      b+=tpDocRow(t.sheet,t.pt+" test pack sheet","SHEET","Cover sheet only");
+      if(pid.length)b+='<div class="cat-h">Marked-up P&amp;IDs · '+pid.length+'</div>'+pid.map(({f})=>tpDocRow(f,f.name.replace(/^Pressure test mark-up · /,""),"TEST",f.rev?"Rev "+f.rev:"")).join("");
+      if(tag.length)b+='<div class="cat-h">Flange tag mark-ups · '+tag.length+'</div>'+tag.map(({f})=>tpDocRow(f,f.name.replace(/^Flange tag mark-up · /,""),"TAG","")).join("");
+      if(!pid.length&&!tag.length)b+='<p class="hint" style="margin:8px 12px">The P&amp;ID and flange tag mark-ups for this test are inside the print pack.</p>';
+      return '<details class="grp tpk" data-grp="'+esc(kk)+'"'+(o2?" open":"")+'><summary><span class="tpn mono">'+esc(t.pt)+'</span><span class="tpd"><b>'+esc(t.tp)+'</b><span class="s">'+esc(t.desc||"")+'</span></span><span class="tpp mono">'+esc(pres)+'</span><span class="st '+tpRes(t)[0]+'">'+tpRes(t)[1]+'</span></summary><div class="tp-body">'+b+'</div></details>'}).join("");
+    h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(PT_AREAS[a]||a)+'</span><span class="am">'+xs.length+' test pack'+(xs.length>1?"s":"")+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
+  h+='<p class="hint">Print packs and sheets as at '+esc(D.dated||"the last sync")+'. Test status from '+esc(D.register||"the FCS pressure test register")+'. The signed test certificate is the record once the test is done; check the revision before you test.</p>';
   return h}
 function viewPtPids(){
-  let h=ptHead("ptpid","Current pressure test P&ID mark-ups and flange tag mark-ups by area, plus the P&ID weld mark-ups from the job packs.","");
+  let h=ptHead("ptpid","Marked-up P&IDs for pressure testing, flange tag mark-ups and P&ID weld mark-ups, by job pack area.","");
   if(!S.loaded)return h+loadingOr("");
-  const all=ptMarkDocs();
-  if(!all.length)return h+emptyState("No mark-ups yet","Marked-up P&IDs appear here once they are loaded.");
+  const all=ptMarkDocs(PT_PID_CATS);
+  if(!all.length)return h+emptyState("No mark-ups yet","Marked-up P&IDs appear here once they are added to a job pack.");
   const q=(S.mq||"").trim();const cat=S.ptcat||"";
-  const L=all.filter(o=>(!cat||o.f.cat===cat)&&(!q||docHit(o.f,q)||String(o.tp||"").toLowerCase().includes(q.toLowerCase())));
+  const L=all.filter(o=>(!cat||o.f.cat===cat)&&(!q||docHit(o.f,q)||String(o.p.name).toLowerCase().includes(q.toLowerCase())));
   h+='<div class="toolbar">'+searchBoxId("mq","Search TP no., P&ID sheet or line no.",S.mq||"")+'</div>';
   const cc={"":all.length};PT_PID_CATS.forEach(c=>cc[c]=all.filter(o=>o.f.cat===c).length);
   h+='<div class="chips">'+[["","All"]].concat(PT_PID_CATS.filter(c=>cc[c]).map(c=>[c,c])).map(([v,l])=>'<button class="chip" data-act="ptcat" data-v="'+esc(v)+'" aria-pressed="'+(cat===v)+'">'+esc(l)+' <span class="mono">'+cc[v]+'</span></button>').join("")+'</div>';
   if(!L.length)return h+emptyState("Nothing matches","Try part of the TP number, e.g. 5262, or a P&ID sheet, e.g. 16411-120.");
-  const groups=PT_AREA_ORDER.filter(a=>L.some(o=>o.area===a)).concat([...new Set(L.map(o=>o.area))].filter(a=>!PT_AREA_ORDER.includes(a)));
+  const ar=sett().areas;const pk=[...new Set(L.map(o=>o.p))].sort((a,b)=>{const ia=ar.indexOf(a.area),ib=ar.indexOf(b.area);return (ia<0?99:ia)-(ib<0?99:ib)||String(a.name).localeCompare(b.name)});
   const ICO={"Pressure test mark-ups":"TEST","Flange tag mark-ups":"TAG","P&ID weld mark-ups":"WELD"};const filt=!!(q||cat);
-  if(groups.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="">Hide all areas</button></div>';
-  groups.forEach(g=>{const xs=L.filter(o=>o.area===g);const k="ptm|area|"+g;const open=filt||groups.length===1||S.openGrp[k];let body="";
+  if(pk.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="">Hide all areas</button></div>';
+  pk.forEach(p=>{const xs=L.filter(o=>o.p===p);const k="ptm|area|"+p.id;const open=filt||pk.length===1||S.openGrp[k];let body="";
     PT_PID_CATS.forEach(c=>{const ys=xs.filter(o=>o.f.cat===c).sort((a,b)=>String(a.f.name).localeCompare(b.f.name));if(!ys.length)return;
-      body+='<div class="cat-h">'+esc(c)+' · '+ys.length+'</div>'+ys.map(({f})=>tpDocRow(f,f.name,ICO[c]||"PDF",fdate(f)||(f.rev?"Rev "+f.rev:""))).join("")});
-    h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(g)+'</span><span class="am">'+xs.length+' file'+(xs.length>1?"s":"")+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
+      body+='<div class="cat-h">'+esc(c)+' · '+ys.length+'</div>'+ys.map(({f})=>tpDocRow(f,f.name,ICO[c]||"PDF",f.rev?"Rev "+f.rev:"")).join("")});
+    h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(p.name)+'</span><span class="am">'+xs.length+' mark-up'+(xs.length>1?"s":"")+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
   return h}
+
 /* ---------- procedures & registers (project library) ---------- */
 const LIB_CATS=["Procedures & methodologies","TRAs & SWMS","QA plans","Registers","Other"];
 function viewLibrary(){
