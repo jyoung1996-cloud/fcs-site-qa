@@ -283,6 +283,22 @@ details.grp>summary::-webkit-details-marker{display:none}
 details.grp>summary::after{content:"Show";font-family:var(--f-mono);letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)}
 details.grp[open]>summary::after{content:"Hide"}
 details.grp:not(:last-child)>summary{border-bottom:1px solid var(--line)}
+/* Collapsible category headings (job packs, drawing register, bolt tension) */
+.docs:has(>details.grp>summary.gh){border:0;background:none;display:flex;flex-direction:column;gap:8px}
+details.grp:has(>summary.gh){border:1px solid var(--line);background:var(--sheet)}
+details.grp:has(>summary.gh) .doc:last-child{border-bottom:0}
+details.grp>summary.gh{gap:12px;padding:12px 14px;min-height:50px;background:var(--sheet);border:0;border-left:5px solid var(--line);font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}
+details.grp>summary.gh::after{content:none}
+details.grp>summary.gh:hover{background:var(--line-2)}
+details.grp>summary.gh:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+details.grp[open]>summary.gh{background:var(--label);border-left-color:var(--red);border-bottom:1px solid var(--line)}
+details.grp:has(>summary.gh)[open]{border-color:var(--ink-3) var(--ink-3) var(--ink-3) var(--red);border-left-width:5px}
+details.grp:has(>summary.gh)[open]>summary.gh{margin-left:-5px}
+.gh .gt{flex:1 1 auto;min-width:0}
+.gh .gc{font-family:var(--f-mono);font-size:12px;font-weight:600;line-height:1;background:var(--ink);color:var(--sheet);border-radius:999px;padding:4px 9px;min-width:30px;text-align:center}
+.gh .gx{width:10px;height:10px;border-right:2.5px solid var(--ink-2);border-bottom:2.5px solid var(--ink-2);transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform .15s}
+details.grp[open]>summary.gh .gx{transform:rotate(45deg);margin-top:-5px}
+@media (prefers-reduced-motion:reduce){.gh .gx{transition:none}}
 /* Work-area groups on the ITR and EF weld lists */
 .agrp{border:1px solid var(--line);background:var(--sheet);margin-bottom:10px}
 .agrp>summary{list-style:none;cursor:pointer;background:var(--band);color:var(--band-ink);padding:8px 14px;min-height:46px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -325,7 +341,7 @@ details.tpk[open]>summary{background:var(--label)}
 .doc .ico img{width:100%;height:100%;object-fit:cover}
 .doc a{color:var(--ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
 .doc a:hover{text-decoration:underline}
-.doc .meta{font-size:12.5px;color:var(--ink-2)}
+.doc .meta{font-size:12.5px;color:var(--ink-2);overflow-wrap:anywhere}
 .doc .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .doc .acts select{border:1px solid var(--line);background:var(--ground);padding:4px;font-size:12.5px;max-width:150px}
 .camb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--sheet);padding:0 10px;min-height:34px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer}
@@ -975,11 +991,11 @@ function docRow(f,o){o=o||{};const img=isImg(f);const u=fUrl(f);
   let acts="";
   if(o.edit){acts+='<select aria-label="Category" data-k="'+o.key+'.'+o.i+'.cat">'+o.cats.concat(o.cats.includes(f.cat)?[]:[f.cat]).map(c=>'<option'+(c===f.cat?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select>';
     acts+='<button class="btn ghost sm" data-act="rmdoc" data-k="'+o.key+'" data-i="'+o.i+'" aria-label="Remove '+esc(f.name)+'">'+(f.ref?"Unlink":"Remove")+'</button>'}
-  return '<div class="doc">'+ico+'<div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name||"File")+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.welds?"Welds "+f.welds:"",f.ref?"From job pack":"",f.src?f.src.replace(/^CS1135-WT-BES-OWM-CO-WPK-00-/,"WPK "):"",kb(f.size),f.at&&!f.src?"added "+au(f.at):""].filter(Boolean).join(" · "))+'</div></div><div class="acts">'+acts+'</div></div>'}
+  return '<div class="doc">'+ico+'<div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name||"File")+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.welds?"Welds "+f.welds:"",f.ref?"From job pack":"",f.src?(f.src.indexOf("\\")>=0?(f.saved?"Saved "+f.saved:""):f.src.replace(/^CS1135-WT-BES-OWM-CO-WPK-00-/,"WPK ")):"",kb(f.size),f.at&&!f.src?"added "+au(f.at):""].filter(Boolean).join(" · "))+'</div></div><div class="acts">'+acts+'</div></div>'}
 function docsGrouped(list,cats,o){if(!list.length)return "";const groups=cats.concat([...new Set(list.map(f=>f.cat))].filter(c=>!cats.includes(c)));
   let h='<div class="docs">';groups.forEach(c=>{const idx=list.map((f,i)=>[f,i]).filter(([f])=>f.cat===c&&(!o.q||docHit(f,o.q)));if(!idx.length)return;
     const rows=idx.map(([f,i])=>docRow(f,Object.assign({},o,{i}))).join("");
-    if(o.fold){const k=(o.fold||"")+"|"+c;const open=o.q||idx.length<=8||S.openGrp[k];h+='<details class="grp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary class="cat-h">'+esc(c)+' · '+idx.length+'</summary>'+rows+'</details>'}
+    if(o.fold){const k=(o.fold||"")+"|"+c;const open=o.q||idx.length<=8||S.openGrp[k];h+='<details class="grp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+idx.length+'</span><span class="gx" aria-hidden="true"></span></summary>'+rows+'</details>'}
     else h+='<div class="cat-h">'+esc(c)+' · '+idx.length+'</div>'+rows});return h+'</div>'}
 const docHit=(f,q)=>{const t=(f.name+" "+(f.rev||"")+" "+f.cat+" "+(f.welds||"")).toLowerCase().replace(/[\s-]+/g,"");return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w.replace(/-/g,"")))};
 function viewPack(){
@@ -1003,7 +1019,7 @@ function viewPack(){
   const btab=rows=>'<div class="tablebox"><table class="reg tight bolts"><thead><tr>'+BOLT_COLS.map(c=>'<th>'+esc(c[1])+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr style="cursor:default">'+BOLT_COLS.map(c=>'<td class="'+(c[0]==="torque"||c[0]==="size"?"mono":"")+'">'+esc(r[c[0]]||"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
   const bhtml=()=>{const gs=[...new Set(bolts.map(r=>bgrp(r.method)))];if(gs.length<2&&bolts.length<=10)return btab(bolts);
     return '<div class="docs">'+gs.map(g=>{const rows=bolts.filter(r=>bgrp(r.method)===g);const k=p.slug+"|bolt|"+g;const open=q||rows.length<=8||S.openGrp[k];
-      return '<details class="grp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary class="cat-h">'+esc(g)+' · '+rows.length+'</summary>'+btab(rows)+'</details>'}).join("")+'</div>'};
+      return '<details class="grp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary class="gh"><span class="gt">'+esc(g)+'</span><span class="gc">'+rows.length+'</span><span class="gx" aria-hidden="true"></span></summary>'+btab(rows)+'</details>'}).join("")+'</div>'};
   add("ps-bolt","Bolt tension",((p.bolts||[]).length?(bolts.length?bhtml():'<p class="hint">No bolt rows match.</p>'):"")+(bt.length?'<div style="margin-top:8px">'+docsGrouped(bt,["Bolt tension specs"],{q})+'</div>':""),q?(bolts.length||bt.some(f=>docHit(f,q))):((p.bolts||[]).length||bt.length));
   const pl=of("Packing lists");
   add("ps-pack","Packing list",((p.packing||[]).length?'<div class="tablebox"><table class="reg tight"><thead><tr>'+PACK_COLS.map(c=>'<th>'+esc(c[1])+'</th>').join("")+'</tr></thead><tbody>'+p.packing.map(r=>'<tr style="cursor:default">'+PACK_COLS.map(c=>'<td class="'+(c[0]==="desc"?"":"mono")+'">'+esc(r[c[0]]||"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':"")+(pl.length?'<div style="margin-top:8px">'+docsGrouped(pl,["Packing lists"],{q})+'</div>':""),!q&&((p.packing||[]).length||pl.length));
@@ -1045,7 +1061,7 @@ function viewDrawings(){
     const order=DOC_CATS.concat([...new Set(xs.map(o=>o.f.cat))].filter(c=>!DOC_CATS.includes(c)));
     order.forEach(c=>{const ys=xs.filter(o=>o.f.cat===c);if(!ys.length)return;
       body+='<div class="cat-h">'+esc(c)+' · '+ys.length+'</div>'+ys.map(({f})=>{const u=fUrl(f);
-        return '<div class="doc"><div class="ico">'+esc(ICO[f.cat]||"PDF")+'</div><div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.welds?"Welds "+f.welds:"",f.src?f.src.replace(/^CS1135-WT-BES-OWM-CO-WPK-00-/,"WPK "):"",kb(f.size)].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a></div></div>'}).join("")});
+        return '<div class="doc"><div class="ico">'+esc(ICO[f.cat]||"PDF")+'</div><div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.welds?"Welds "+f.welds:"",f.src?(f.src.indexOf("\\")>=0?(f.saved?"Saved "+f.saved:""):f.src.replace(/^CS1135-WT-BES-OWM-CO-WPK-00-/,"WPK ")):"",kb(f.size)].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a></div></div>'}).join("")});
     h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(p.name)+'</span><span class="am">'+xs.length+' drawing'+(xs.length>1?"s":"")+(isos?' · '+isos+' iso'+(isos>1?"s":""):"")+' · updated '+last+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
   h+='<h2 class="sec" style="margin-top:26px">Link to this register</h2><div class="linkbox" style="max-width:640px"><input id="lk-drawings" readonly value="'+esc(link)+'" aria-label="Drawing register link"><button class="btn ghost sm" data-act="copy" data-v="lk-drawings">Copy</button></div><p class="hint">Anyone you share the app with can open this link. It always shows the latest drawings.</p>';
   return h}
