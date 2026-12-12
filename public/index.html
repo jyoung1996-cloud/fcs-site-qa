@@ -456,6 +456,25 @@ body.solo main{padding-left:max(16px,env(safe-area-inset-left,0px))}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--sheet);padding:10px 16px;font-weight:600;z-index:60;max-width:calc(100% - 32px)}
 #toast.err{background:var(--red);color:var(--sheet)}
 @media (prefers-reduced-motion:no-preference){#drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}}
+
+/* Area drop-downs on every tab: same card style as the job pack headings */
+.agrp{border:1px solid var(--line);background:var(--sheet);margin-bottom:10px}
+.agrp>summary{background:var(--sheet);color:var(--ink);border-left:5px solid var(--ink);padding:14px 16px;min-height:58px;gap:12px;flex-wrap:nowrap}
+.agrp>summary:hover{background:var(--line-2)}
+.agrp>summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.agrp>summary .an{font-family:var(--f-display);font-size:17px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);min-width:0}
+.agrp>summary .am{font-family:var(--f-body);font-size:13px;opacity:1;color:var(--ink-2);white-space:normal;text-align:right}
+.agrp>summary::after{content:"";flex:none;width:11px;height:11px;border:0;border-right:2.5px solid var(--ink-2);border-bottom:2.5px solid var(--ink-2);transform:rotate(-45deg);margin:0 4px 0 6px;padding:0;transition:transform .15s}
+.agrp[open]{border-color:var(--ink-3)}
+.agrp[open]>summary{background:var(--label);border-left-color:var(--red);border-bottom:1px solid var(--line)}
+.agrp[open]>summary::after{content:"";transform:rotate(45deg);margin-top:-6px}
+details.tpk>summary{border-left:5px solid transparent}
+details.tpk>summary:hover{background:var(--line-2)}
+details.tpk[open]>summary{border-left-color:var(--red)}
+details.tpk>summary::after{content:"";width:10px;height:10px;border-right:2.5px solid var(--ink-2);border-bottom:2.5px solid var(--ink-2);transform:rotate(-45deg);margin:0 6px;justify-self:end;transition:transform .15s}
+details.tpk[open]>summary::after{content:"";transform:rotate(45deg);margin-top:-5px}
+@media (prefers-reduced-motion:reduce){.agrp>summary::after,details.tpk>summary::after{transition:none}}
+@media (max-width:640px){.agrp>summary{padding:12px;flex-wrap:wrap}.agrp>summary .an{font-size:15px;flex:1 1 60%}.agrp>summary::after{order:2}.agrp>summary .am{order:3;flex-basis:100%;text-align:left}}
 </style>
 
 <header class="band">
@@ -951,10 +970,13 @@ function viewMivs(){
   if(!S.mivs.length)return h+emptyState("No deliveries recorded","Press New MIV when a delivery arrives on site.");
   const L=S.mivs.filter(r=>(!S.fil.miv||(r.result||"Pending")===S.fil.miv)&&hit(r,["no","supplier","docket","po","desc","area"])).sort(byNoDesc);
   if(!L.length)return h+emptyState("No matches","Try a different search or filter.");
-  h+='<div class="tablebox"><table class="reg"><thead><tr><th>MIV no.</th><th>Date</th><th>Supplier</th><th>Docket / PO</th><th>Items</th><th>Certs</th><th>S1.T016 ITR</th><th>Result</th></tr></thead><tbody>';
-  L.forEach(r=>{const itr=S.itrs.find(i=>i.tpl==="S1.T016"&&i.data&&i.data.miv===r.no);
-    h+='<tr data-act="open" data-c="mivs" data-id="'+r.id+'"><td class="no">'+esc(r.no)+exTag(r)+'</td><td class="mono">'+au(r.date)+'</td><td>'+esc(r.supplier||"—")+'</td><td class="mono">'+esc(r.docket||"—")+'<div class="sub">'+esc(r.po||"")+'</div></td><td>'+esc(r.desc||"—")+((r.files||[]).length?'<div class="sub">'+r.files.length+' document'+(r.files.length>1?"s":"")+'</div>':"")+'</td><td>'+esc(r.certs||"—")+'</td><td class="mono">'+(itr?esc(itr.no):'<span class="flag blu">NONE</span>')+'</td><td>'+pill(r.result||"Pending")+'</td></tr>'});
-  return h+'</tbody></table></div>'}
+  const TH='<tr><th>MIV no.</th><th>Date</th><th>Supplier</th><th>Docket / PO</th><th>Items</th><th>Certs</th><th>S1.T016 ITR</th><th>Result</th></tr>';
+  const mrow=r=>{const itr=S.itrs.find(i=>i.tpl==="S1.T016"&&i.data&&i.data.miv===r.no);
+    return '<tr data-act="open" data-c="mivs" data-id="'+r.id+'"><td class="no">'+esc(r.no)+exTag(r)+'</td><td class="mono">'+au(r.date)+'</td><td>'+esc(r.supplier||"—")+'</td><td class="mono">'+esc(r.docket||"—")+'<div class="sub">'+esc(r.po||"")+'</div></td><td>'+esc(r.desc||"—")+((r.files||[]).length?'<div class="sub">'+r.files.length+' document'+(r.files.length>1?"s":"")+'</div>':"")+'</td><td>'+esc(r.certs||"—")+'</td><td class="mono">'+(itr?esc(itr.no):'<span class="flag blu">NONE</span>')+'</td><td>'+pill(r.result||"Pending")+'</td></tr>'};
+  const groups=areaGroups(L);const filt=!!(S.q||S.fil.miv);h+=areaToggle("mivs",groups);
+  groups.forEach(({a,xs})=>{const k="mivs|area|"+a;const op=filt||groups.length===1||!!S.openGrp[k];const acc=xs.filter(r=>/^Accepted/.test(r.result||"")).length;
+    h+='<details class="agrp" data-grp="'+esc(k)+'"'+(op?" open":"")+'><summary><span class="an">'+esc(a)+'</span><span class="am">'+xs.length+' MIV'+(xs.length>1?"s":"")+' · '+acc+' accepted</span></summary><div class="tablebox"><table class="reg"><thead>'+TH+'</thead><tbody>'+xs.map(mrow).join("")+'</tbody></table></div></details>'});
+  return h}
 
 function viewNcrs(){
   const counts={"":S.ncrs.length};NCR_STATES.forEach(s=>counts[s]=S.ncrs.filter(r=>r.status===s).length);
@@ -1165,8 +1187,9 @@ function viewLibrary(){
   const ICO=f=>/\.xlsx?$/i.test(f.name)?"XLS":/\.docx?$/i.test(f.name)?"DOC":/\.csv$/i.test(f.name)?"CSV":/\.png|\.jpe?g/i.test(f.name)?"IMG":"PDF";
   const order=LIB_CATS.concat([...new Set(xs.map(f=>f.cat))].filter(c=>!LIB_CATS.includes(c)));
   order.forEach(c=>{const ys=xs.filter(f=>(f.cat||"Other")===c).sort((a,b)=>String(a.name).localeCompare(b.name));if(!ys.length)return;
-    h+='<h2 class="sec" style="margin-top:18px">'+esc(c)+' <span class="mono" style="font-weight:500;color:var(--ink-2);letter-spacing:0">'+ys.length+'</span></h2><div class="docs">'+ys.map(f=>{const u=fUrl(f);const pdf=ICO(f)==="PDF";
-      return '<div class="doc"><div class="ico">'+ICO(f)+'</div><div style="min-width:0"><a href="'+esc(u)+'"'+(pdf?' target="_blank" rel="noopener"':' download="'+esc(f.name)+'"')+'>'+esc(f.name.replace(/\.(pdf|xlsx?|docx?|csv)$/i,""))+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.note||"",kb(f.size),f.at?"added "+au(f.at):""].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'"'+(pdf?' target="_blank" rel="noopener">Open':' download="'+esc(f.name)+'">Download')+'</a>'+(S.canEdit?'<button class="btn ghost sm" data-act="librm" data-v="'+esc(f.aid)+'">Remove</button>':"")+'</div></div>'}).join("")+'</div>'});
+    const k="lib|"+c;const op=!!q||grpOpen(k,!/^Superseded/.test(c));
+    h+='<div class="docs" style="margin-top:10px"><details class="grp" data-grp="'+esc(k)+'"'+(op?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+ys.length+'</span><span class="gx" aria-hidden="true"></span></summary><div>'+ys.map(f=>{const u=fUrl(f);const pdf=ICO(f)==="PDF";
+      return '<div class="doc"><div class="ico">'+ICO(f)+'</div><div style="min-width:0"><a href="'+esc(u)+'"'+(pdf?' target="_blank" rel="noopener"':' download="'+esc(f.name)+'"')+'>'+esc(f.name.replace(/\.(pdf|xlsx?|docx?|csv)$/i,""))+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.note||"",kb(f.size),f.at?"added "+au(f.at):""].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'"'+(pdf?' target="_blank" rel="noopener">Open':' download="'+esc(f.name)+'">Download')+'</a>'+(S.canEdit?'<button class="btn ghost sm" data-act="librm" data-v="'+esc(f.aid)+'">Remove</button>':"")+'</div></div>'}).join("")+'</div></details></div>'});
   if(S.canEdit&&assets)h+='<h2 class="sec" style="margin-top:26px">Add a document</h2><div class="fg" style="max-width:720px"><div class="f wide"><label for="libfile">File <em>PDF, Excel, Word or CSV · up to 20 MB</em></label><input id="libfile" type="file" accept=".pdf,.xlsx,.xls,.docx,.doc,.csv,.png,.jpg,.jpeg"></div><div class="f"><label for="libcat">Type</label><select id="libcat">'+LIB_CATS.map(c=>'<option>'+esc(c)+'</option>').join("")+'</select></div><div class="f"><label for="librev">Revision</label><input id="librev" placeholder="e.g. 0, A, 15"></div><div class="f wide"><label for="libnote">Note <em>optional</em></label><input id="libnote" placeholder="e.g. replaces Rev 14"></div></div><div class="upl"><button class="btn" data-act="libadd">'+icon("plus")+'Add document</button><span class="hint" style="margin:0">Adding a newer revision? Remove the old one after adding the new one.</span></div>';
   return h}
 async function libAdd(){
