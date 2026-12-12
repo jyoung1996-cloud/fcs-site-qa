@@ -316,6 +316,7 @@ details.grp[open]>summary.gh .gx{transform:rotate(45deg);margin-top:-5px}
 .agrp .dr-body{border:0}
 .dr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font-size:12.5px;color:var(--ink-2);border-bottom:1px solid var(--line)}
 .dr-top .linkb{font-size:13px}
+.agrp .docs:has(>details.grp>summary.gh)>.dr-top{border:0;padding:0 2px 2px}
 .agrp table.reg td:nth-child(3){min-width:280px}
 table.reg tr.tgrp td{background:var(--label);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--ink-2);padding:5px 12px;cursor:default}
 table.reg tbody tr.tgrp:hover td{background:var(--label)}
@@ -856,7 +857,7 @@ function viewAttn(){
   const gs=[...new Set(L.map(o=>o.g))];
   h+='<div class="tb" style="margin-bottom:16px">'+gs.map(g=>'<div><div class="k">'+esc(g)+'</div><div class="v mono">'+L.filter(o=>o.g===g).length+'</div></div>').join("")+'</div>';
   if(gs.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="attn" data-o="1">Show all</button><button class="btn ghost" data-act="agrpall" data-v="attn" data-o="">Hide all</button></div>';
-  gs.forEach(g=>{const xs=L.filter(o=>o.g===g);const k="attn|area|"+g;const open=S.openGrp[k]!==false;
+  gs.forEach(g=>{const xs=L.filter(o=>o.g===g);const k="attn|area|"+g;const open=gs.length===1||!!S.openGrp[k];
     h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(g)+'</span><span class="am">'+xs.length+' item'+(xs.length>1?"s":"")+'</span></summary><div class="alist attn-body">'+xs.map(attnBtn).join("")+'</div></details>'});
   return h}
 function recent(){
@@ -903,7 +904,7 @@ function viewItrs(){
     return '<tr data-act="open" data-c="itrs" data-id="'+r.id+'"><td class="no">'+esc(r.no)+exTag(r)+'</td><td><span class="mono">'+esc(r.tpl)+'</span><div class="sub">'+esc(tname(r))+'</div></td><td>'+esc(r.title||"—")+'<div class="sub mono">'+esc([r.tag,r.drawing].filter(Boolean).join(" · "))+'</div>'+(np||nf?'<div class="sub">'+(np?np+" photo"+(np>1?"s":""):"")+(np&&nf?" · ":"")+(nf?nf+" document"+(nf>1?"s":""):"")+'</div>':"")+'</td><td class="mono">'+au(r.date)+'</td><td>'+(x.issued?'<span class="flag blu">SIGNED PDF</span>':'<div class="prog"><div class="pb"><i style="width:'+pct+'%"></i></div><span class="mono">'+x.done+'/'+x.total+'</span></div>')+(x.fail?'<span class="flag red">FAIL</span>':"")+'</td><td>'+pill(x.s)+'</td></tr>'};
   h+=areaToggle("itrs",groups);
   const TH='<th>ITR no.</th><th>Type</th><th>Description</th><th>Date</th><th>Progress</th><th>Status</th>';
-  groups.forEach(({a,xs})=>{const body='<div class="docs">'+typeGroups(xs).map(({t,xs:ts})=>{const k="itrs|type|"+a+"|"+t;const op=filt||grpOpen(k,ts.length<=8);
+  groups.forEach(({a,xs})=>{const body='<div class="docs">'+typeGroups(xs).map(({t,xs:ts})=>{const k="itrs|type|"+a+"|"+t;const op=!!S.q||grpOpen(k,false);
       return '<details class="grp" data-grp="'+esc(k)+'"'+(op?" open":"")+'>'+typeHead(t,ts)+'<div class="tablebox"><table class="reg"><thead><tr>'+TH+'</tr></thead><tbody>'+ts.map(row).join("")+'</tbody></table></div></details>'}).join("")+'</div>';
     h+=areaBlock("itrs",a,xs,null,body,filt||groups.length===1)});
   return h}
@@ -1028,7 +1029,7 @@ function docRow(f,o){o=o||{};const img=isImg(f);const u=fUrl(f);
 function docsGrouped(list,cats,o){if(!list.length)return "";const groups=cats.concat([...new Set(list.map(f=>f.cat))].filter(c=>!cats.includes(c)));
   let h='<div class="docs">';groups.forEach(c=>{const idx=list.map((f,i)=>[f,i]).filter(([f])=>f.cat===c&&(!o.q||docHit(f,o.q)));if(!idx.length)return;
     const rows=idx.map(([f,i])=>docRow(f,Object.assign({},o,{i}))).join("");
-    if(o.fold){const k=(o.fold||"")+"|"+c;const open=o.q||idx.length<=8||S.openGrp[k];h+='<details class="grp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+idx.length+'</span><span class="gx" aria-hidden="true"></span></summary>'+rows+'</details>'}
+    if(o.fold){const k=(o.fold||"")+"|"+c;const open=!!o.q||grpOpen(k,false);h+='<details class="grp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+idx.length+'</span><span class="gx" aria-hidden="true"></span></summary>'+rows+'</details>'}
     else h+='<div class="cat-h">'+esc(c)+' · '+idx.length+'</div>'+rows});return h+'</div>'}
 const docHit=(f,q)=>{const t=(f.name+" "+(f.rev||"")+" "+f.cat+" "+(f.welds||"")).toLowerCase().replace(/[\s-]+/g,"");return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w.replace(/-/g,"")))};
 function viewPack(){
@@ -1051,7 +1052,7 @@ function viewPack(){
   const bgrp=m=>/flange/i.test(m||"")?"Flange bolts":/clamp/i.test(m||"")?"Pipe clamps":"Bolts";
   const btab=rows=>'<div class="tablebox"><table class="reg tight bolts"><thead><tr>'+BOLT_COLS.map(c=>'<th>'+esc(c[1])+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr style="cursor:default">'+BOLT_COLS.map(c=>'<td class="'+(c[0]==="torque"||c[0]==="size"?"mono":"")+'">'+esc(r[c[0]]||"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
   const bhtml=()=>{const gs=[...new Set(bolts.map(r=>bgrp(r.method)))];if(gs.length<2&&bolts.length<=10)return btab(bolts);
-    return '<div class="docs">'+gs.map(g=>{const rows=bolts.filter(r=>bgrp(r.method)===g);const k=p.slug+"|bolt|"+g;const open=q||rows.length<=8||S.openGrp[k];
+    return '<div class="docs">'+gs.map(g=>{const rows=bolts.filter(r=>bgrp(r.method)===g);const k=p.slug+"|bolt|"+g;const open=!!q||grpOpen(k,false);
       return '<details class="grp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary class="gh"><span class="gt">'+esc(g)+'</span><span class="gc">'+rows.length+'</span><span class="gx" aria-hidden="true"></span></summary>'+btab(rows)+'</details>'}).join("")+'</div>'};
   add("ps-bolt","Bolt tension",((p.bolts||[]).length?(bolts.length?bhtml():'<p class="hint">No bolt rows match.</p>'):"")+(bt.length?'<div style="margin-top:8px">'+docsGrouped(bt,["Bolt tension specs"],{q})+'</div>':""),q?(bolts.length||bt.some(f=>docHit(f,q))):((p.bolts||[]).length||bt.length));
   const pl=of("Packing lists");
@@ -1060,7 +1061,7 @@ function viewPack(){
   add("ps-docs","ITPs & other",docsGrouped(rest,["ITPs","SWMS / TRA","Other"],{q}),rest.length>0&&(!q||rest.some(f=>docHit(f,q))));
   const itrs=S.itrs.filter(r=>r.area===p.area);
   const itrBtn=r=>{const x=itrState(r);return '<button class="aitem" data-act="open" data-c="itrs" data-id="'+r.id+'"><span class="flag">'+esc(r.tpl)+'</span><span><span class="t">'+esc(r.no)+' '+esc(r.title||"")+'</span><br><span class="s">'+esc(x.s)+(x.issued?" · signed PDF":" · "+x.done+"/"+x.total+" checks")+(r.tag?" · "+esc(r.tag):"")+'</span></span></button>'};
-  add("ps-itrs","ITRs in this area · "+itrs.length,'<div class="docs">'+typeGroups(itrs).map(({t,xs})=>{const k=p.slug+"|itr|"+t;const op=grpOpen(k,xs.length<=8);
+  add("ps-itrs","ITRs in this area · "+itrs.length,'<div class="docs">'+typeGroups(itrs).map(({t,xs})=>{const k=p.slug+"|itr|"+t;const op=grpOpen(k,false);
     return '<details class="grp" data-grp="'+esc(k)+'"'+(op?" open":"")+'>'+typeHead(t,xs)+'<div class="alist">'+xs.map(itrBtn).join("")+'</div></details>'}).join("")+'</div>',!q0&&itrs.length>0);
   add("ps-contacts","Contacts",'<div class="notes">'+notesHtml(p.contacts)+'</div>',!q0&&!!(p.contacts||"").trim());
   if(S.canEdit&&!q0)add("ps-qr","QR code",qrPanel(p),true);
@@ -1095,8 +1096,9 @@ function viewDrawings(){
     let body='<div class="dr-top"><span>'+esc(p.area||"")+(p.workpack?' · '+esc(p.workpack.replace(/^CS1135-WT-BES-OWM-CO-WPK-00-/,"WPK ")):"")+'</span><button class="linkb" data-act="gopack" data-v="'+esc(p.slug)+'">Open job pack</button></div>';
     const order=DOC_CATS.concat([...new Set(xs.map(o=>o.f.cat))].filter(c=>!DOC_CATS.includes(c)));
     order.forEach(c=>{const ys=xs.filter(o=>o.f.cat===c);if(!ys.length)return;
-      body+='<div class="cat-h">'+esc(c)+' · '+ys.length+'</div>'+ys.map(({f})=>{const u=fUrl(f);
-        return '<div class="doc"><div class="ico">'+esc(ICO[f.cat]||"PDF")+'</div><div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.welds?"Welds "+f.welds:"",f.src?(f.src.indexOf("\\")>=0?(f.saved?"Saved "+f.saved:""):f.src.replace(/^CS1135-WT-BES-OWM-CO-WPK-00-/,"WPK ")):"",kb(f.size)].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a></div></div>'}).join("")});
+      const kc="draw|cat|"+p.id+"|"+c;const oc=!!(q||S.dcat)||grpOpen(kc,false);
+      body+='<details class="grp" data-grp="'+esc(kc)+'"'+(oc?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+ys.length+'</span><span class="gx" aria-hidden="true"></span></summary><div>'+ys.map(({f})=>{const u=fUrl(f);
+        return '<div class="doc"><div class="ico">'+esc(ICO[f.cat]||"PDF")+'</div><div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.welds?"Welds "+f.welds:"",f.src?(f.src.indexOf("\\")>=0?(f.saved?"Saved "+f.saved:""):f.src.replace(/^CS1135-WT-BES-OWM-CO-WPK-00-/,"WPK ")):"",kb(f.size)].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a></div></div>'}).join("")+'</div></details>'});
     h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(p.name)+'</span><span class="am">'+xs.length+' drawing'+(xs.length>1?"s":"")+(isos?' · '+isos+' iso'+(isos>1?"s":""):"")+' · updated '+last+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
   h+='<h2 class="sec" style="margin-top:26px">Link to this register</h2><div class="linkbox" style="max-width:640px"><input id="lk-drawings" readonly value="'+esc(link)+'" aria-label="Drawing register link"><button class="btn ghost sm" data-act="copy" data-v="lk-drawings">Copy</button></div><p class="hint">Anyone you share the app with can open this link. It always shows the latest drawings.</p>';
   return h}
@@ -1169,7 +1171,8 @@ function viewPtPids(){
   if(groups.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="">Hide all areas</button></div>';
   groups.forEach(g=>{const xs=L.filter(o=>o.area===g);const k="ptm|area|"+g;const open=filt||groups.length===1||S.openGrp[k];let body="";
     PT_PID_CATS.forEach(c=>{const ys=xs.filter(o=>o.f.cat===c).sort((a,b)=>String(a.f.name).localeCompare(b.f.name));if(!ys.length)return;
-      body+='<div class="cat-h">'+esc(c)+' · '+ys.length+'</div>'+ys.map(({f})=>tpDocRow(f,f.name,ICO[c]||"PDF",fdate(f)||(f.rev?"Rev "+f.rev:""))).join("")});
+      const kc="ptm|cat|"+g+"|"+c;const oc=!!q||grpOpen(kc,false);
+      body+='<details class="grp" data-grp="'+esc(kc)+'"'+(oc?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+ys.length+'</span><span class="gx" aria-hidden="true"></span></summary><div>'+ys.map(({f})=>tpDocRow(f,f.name,ICO[c]||"PDF",fdate(f)||(f.rev?"Rev "+f.rev:""))).join("")+'</div></details>'});
     h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(g)+'</span><span class="am">'+xs.length+' file'+(xs.length>1?"s":"")+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
   return h}
 /* ---------- procedures & registers (project library) ---------- */
@@ -1187,7 +1190,7 @@ function viewLibrary(){
   const ICO=f=>/\.xlsx?$/i.test(f.name)?"XLS":/\.docx?$/i.test(f.name)?"DOC":/\.csv$/i.test(f.name)?"CSV":/\.png|\.jpe?g/i.test(f.name)?"IMG":"PDF";
   const order=LIB_CATS.concat([...new Set(xs.map(f=>f.cat))].filter(c=>!LIB_CATS.includes(c)));
   order.forEach(c=>{const ys=xs.filter(f=>(f.cat||"Other")===c).sort((a,b)=>String(a.name).localeCompare(b.name));if(!ys.length)return;
-    const k="lib|"+c;const op=!!q||grpOpen(k,!/^Superseded/.test(c));
+    const k="lib|"+c;const op=!!q||grpOpen(k,false);
     h+='<div class="docs" style="margin-top:10px"><details class="grp" data-grp="'+esc(k)+'"'+(op?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+ys.length+'</span><span class="gx" aria-hidden="true"></span></summary><div>'+ys.map(f=>{const u=fUrl(f);const pdf=ICO(f)==="PDF";
       return '<div class="doc"><div class="ico">'+ICO(f)+'</div><div style="min-width:0"><a href="'+esc(u)+'"'+(pdf?' target="_blank" rel="noopener"':' download="'+esc(f.name)+'"')+'>'+esc(f.name.replace(/\.(pdf|xlsx?|docx?|csv)$/i,""))+'</a><div class="meta">'+esc([f.rev?"Rev "+f.rev:"",f.note||"",kb(f.size),f.at?"added "+au(f.at):""].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'"'+(pdf?' target="_blank" rel="noopener">Open':' download="'+esc(f.name)+'">Download')+'</a>'+(S.canEdit?'<button class="btn ghost sm" data-act="librm" data-v="'+esc(f.aid)+'">Remove</button>':"")+'</div></div>'}).join("")+'</div></details></div>'});
   if(S.canEdit&&assets)h+='<h2 class="sec" style="margin-top:26px">Add a document</h2><div class="fg" style="max-width:720px"><div class="f wide"><label for="libfile">File <em>PDF, Excel, Word or CSV · up to 20 MB</em></label><input id="libfile" type="file" accept=".pdf,.xlsx,.xls,.docx,.doc,.csv,.png,.jpg,.jpeg"></div><div class="f"><label for="libcat">Type</label><select id="libcat">'+LIB_CATS.map(c=>'<option>'+esc(c)+'</option>').join("")+'</select></div><div class="f"><label for="librev">Revision</label><input id="librev" placeholder="e.g. 0, A, 15"></div><div class="f wide"><label for="libnote">Note <em>optional</em></label><input id="libnote" placeholder="e.g. replaces Rev 14"></div></div><div class="upl"><button class="btn" data-act="libadd">'+icon("plus")+'Add document</button><span class="hint" style="margin:0">Adding a newer revision? Remove the old one after adding the new one.</span></div>';
