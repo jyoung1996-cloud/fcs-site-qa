@@ -1658,14 +1658,15 @@ function viewSurvey(){const sv=sett().survey||{};const all=svItems();
     mdr.sort((x,y)=>SV_AREAS.indexOf(x.area)-SV_AREAS.indexOf(y.area)||SV_TYPES.indexOf(x.type)-SV_TYPES.indexOf(y.type)).map((it,n)=>{const f=(it.files||[]).find(x=>x.current!==false&&x.kind!=="Draft")||{};return '<tr><td class="mono">'+(n+1)+'</td><td>'+esc(it.area)+'</td><td>'+esc(it.item)+'</td><td>'+(f.aid?'<a href="'+esc(fUrl(f))+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>':"—")+'</td><td class="mono">'+esc(f.rev||"")+'</td><td class="mono">'+esc(it.date||"")+'</td></tr>'}).join("")+'</tbody></table></div></details></div>'}
   return h}
 /* ---------- procedures & registers (project library) ---------- */
-const LIB_CATS=["Procedures & methodologies","TRAs & SWMS","QA plans","Registers","Contract specifications","Hunter Water standards","O&M manuals","Manufacturer data reports","Other"];
+const LIB_CATS=["ITPs & ITCs","Procedures & methodologies","TRAs & SWMS","Emergency plans","QA plans","Registers","Certificates","Contract specifications","Hunter Water standards","Standards & product data","Lists & schedules","O&M manuals","Manufacturer data reports","Superseded registers","Other"];
+const NCR_DOC_CATS=["NCR report","Supplier response","Close-out evidence","Other"];
 function viewLibrary(){
   const L=(sett().library||[]).slice();
-  let h=head("Procedures & registers","Procedures, TRAs, QA plans, site registers, contract specs, Hunter Water standards and O&M manuals. PDFs open here; Excel and Word files download.","");
+  let h=head("Procedures & registers","ITPs, procedures, SWMS, QA plans, registers, certificates, specs, standards and O&M manuals. PDFs open here; Excel and Word files download.","");
   if(!S.loaded)return h+loadingOr("");
   const q=(S.lq||"").trim().toLowerCase();
   const xs=L.filter(f=>!q||[f.name,f.rev,f.cat,f.note].join(" ").toLowerCase().includes(q));
-  h+='<div class="tb" style="margin-bottom:16px"><div><div class="k">Documents</div><div class="v mono">'+L.length+'</div></div><div><div class="k">Procedures</div><div class="v mono">'+L.filter(f=>/Procedures|TRAs|QA plans/.test(f.cat)).length+'</div></div><div><div class="k">Registers</div><div class="v mono">'+L.filter(f=>f.cat==="Registers").length+'</div></div><div><div class="k">Last updated</div><div class="v mono">'+au(L.map(f=>f.at||"").sort().pop())+'</div></div></div>';
+  h+='<div class="tb" style="margin-bottom:16px"><div><div class="k">Documents</div><div class="v mono">'+L.length+'</div></div><div><div class="k">ITPs & procedures</div><div class="v mono">'+L.filter(f=>/ITPs|Procedures|TRAs|QA plans/.test(f.cat)).length+'</div></div><div><div class="k">Registers</div><div class="v mono">'+L.filter(f=>f.cat==="Registers").length+'</div></div><div><div class="k">Last updated</div><div class="v mono">'+au(L.map(f=>f.at||"").sort().pop())+'</div></div></div>';
   h+='<div class="toolbar">'+searchBoxId("lq","Search documents, e.g. STS 600, coating or pump",S.lq||"")+'</div>';
   if(!L.length)h+=emptyState("No documents yet",S.canEdit?"Add a procedure or register below.":"Procedures and registers appear here once they are added.");
   else if(!xs.length)h+=emptyState("Nothing matches","Try part of the name, e.g. pressure or MIV.");
@@ -1876,7 +1877,7 @@ function mivForm(d,ro){const itr=S.itrs.find(i=>i.tpl==="S1.T016"&&i.data&&i.dat
   return h+filesBlock(d,ro,"files",MIV_DOC_CATS,"MIV forms & dockets","Signed MIV form, delivery docket, packing list and certificates.")+photosBlock(d,ro,"Delivery photos")+notesBlock(d,ro)}
 function ncrForm(d,ro){
   return '<div><h2 class="sec">Non-conformance</h2><div class="fg">'+fld("no","NCR no.",d.no,{mono:true,dis:ro})+fld("date","Date raised",d.date,{t:"date",dis:ro})+fld("title","Title",d.title,{wide:true,dis:ro})+fld("area","Area",d.area,{t:"area",dis:ro})+fld("ref","ITR / drawing ref.",d.ref,{mono:true,dis:ro})+fld("severity","Severity",d.severity,{t:"select",o:["Minor","Major"],dis:ro})+fld("raisedBy","Raised by",d.raisedBy,{dis:ro})+fld("desc","What is wrong",d.desc,{t:"textarea",wide:true,dis:ro,ph:"# Issue\n- what was found\n- requirement it breaks"})+'</div></div>'+
-   photosBlock(d,ro)+
+   filesBlock(d,ro,"files",NCR_DOC_CATS,"NCR documents","Signed NCR report, the supplier's response and close-out evidence.")+photosBlock(d,ro)+
    '<div><h2 class="sec">Disposition & close-out</h2><div class="fg">'+fld("disp","Disposition",d.disp,{t:"select",o:["Use as is","Rework","Repair","Reject / replace"],dis:ro})+fld("due","Due date",d.due,{t:"date",dis:ro})+fld("action","Corrective action",d.action,{t:"textarea",wide:true,dis:ro,ph:"# Action\n- what will be done\n- who does it"})+fld("status","Status",d.status,{t:"select",o:NCR_STATES,dis:ro})+fld("closed","Date closed",d.closed,{t:"date",dis:ro})+'</div></div>'}
 function defForm(d,ro){
   return '<div><h2 class="sec">Defect</h2><div class="fg">'+fld("no","Defect no.",d.no,{mono:true,dis:ro})+fld("date","Date found",d.date,{t:"date",dis:ro})+fld("desc","Description",d.desc,{wide:true,dis:ro})+fld("area","Area",d.area,{t:"area",dis:ro})+fld("location","Location / tag",d.location,{dis:ro})+fld("trade","Trade",d.trade,{t:"select",o:["Mechanical","Piping","Electrical","Civil","Structural","Painting","Insulation"],dis:ro})+fld("cat","Category",d.cat,{t:"select",o:["A","B","C"],dis:ro,hint:"A = before handover"})+fld("due","Due date",d.due,{t:"date",dis:ro})+fld("status","Status",d.status,{t:"select",o:DEF_STATES,dis:ro})+'</div></div>'+photosBlock(d,ro)+notesBlock(d,ro)}
