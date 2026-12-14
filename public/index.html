@@ -1297,8 +1297,8 @@ function searchBoxId(id,ph,v){return '<label class="search">'+icon("search")+'<i
 function searchBox(ph){return '<label class="search">'+icon("search")+'<input id="q" type="search" placeholder="'+esc(ph)+'" value="'+esc(S.q)+'" aria-label="Search"></label>'}
 const hit=(r,keys)=>!S.q||keys.map(k=>getPath(r,k)).join(" ").toLowerCase().includes(S.q.toLowerCase());
 
-function itrTypes(){const m=new Map();Object.keys(TPL).forEach(k=>m.set(k,TPL[k].name));S.itrs.forEach(r=>{if(!m.has(r.tpl))m.set(r.tpl,r.tplName||r.tpl);else if(r.tplName&&!TPL[r.tpl])m.set(r.tpl,r.tplName)});
-  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
+function itrTypes(){const m=new Map();Object.keys(TPL).forEach(k=>m.set(k,TPL[k].name));S.itrs.forEach(r=>{if(!r.tpl)return;if(!m.has(r.tpl))m.set(r.tpl,r.tplName||r.tpl);else if(r.tplName&&!TPL[r.tpl])m.set(r.tpl,r.tplName)});
+  return [...m.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0])))}
 function areaGroups(list){const st=sett().areas;const key=r=>r.area||"No area";const seen=[...new Set(list.map(key))];
   const order=st.filter(a=>seen.includes(a)).concat(seen.filter(a=>!st.includes(a)&&a!=="No area").sort(),seen.includes("No area")?["No area"]:[]);
   return order.map(a=>({a,xs:list.filter(r=>key(r)===a)}))}
@@ -1322,7 +1322,7 @@ function viewItrs(){
   if(!S.loaded)return h+loadingOr("");
   if(!S.itrs.length)return h+emptyState("No ITRs yet","Press New ITR and pick one of the project ITR forms (M1.G001 to S1.T016) or a quick check.");
   if(!L.length)return h+emptyState("No matches","Try a different search or filter.");
-  const filt=!!(S.q||S.fil.itr||tf);const groups=areaGroups(L.map(o=>o.r));const xm=new Map(L.map(o=>[o.r,o.x]));
+  const filt=!!S.q;const groups=areaGroups(L.map(o=>o.r));const xm=new Map(L.map(o=>[o.r,o.x]));
   const row=r=>{const x=xm.get(r);const pct=x.total?Math.round(x.done/x.total*100):0;const np=(r.photos||[]).length,nf=(r.files||[]).length;
     return '<tr data-act="open" data-c="itrs" data-id="'+r.id+'"><td class="no">'+esc(r.no)+exTag(r)+'</td><td><span class="mono">'+esc(r.tpl)+'</span><div class="sub">'+esc(tname(r))+'</div></td><td>'+esc(r.title||"—")+'<div class="sub mono">'+esc([r.tag,r.drawing].filter(Boolean).join(" · "))+'</div>'+(np||nf?'<div class="sub">'+(np?np+" photo"+(np>1?"s":""):"")+(np&&nf?" · ":"")+(nf?nf+" document"+(nf>1?"s":""):"")+'</div>':"")+'</td><td class="mono">'+au(r.date)+'</td><td>'+(x.issued?'<span class="flag blu">SIGNED PDF</span>':'<div class="prog"><div class="pb"><i style="width:'+pct+'%"></i></div><span class="mono">'+x.done+'/'+x.total+'</span></div>')+(x.fail?'<span class="flag red">FAIL</span>':"")+'</td><td>'+pill(x.s)+'</td></tr>'};
   h+=areaToggle("itrs",groups);
@@ -1379,7 +1379,7 @@ function viewWelds(){
   const L=W.filter(r=>(!S.fil.welder||(r.data&&r.data.welder===S.fil.welder))&&hit(r,["no","data.weldNo","data.fusionNo","data.line","tag","drawing","area","data.welder","data.size"])).sort(byNoDesc);
   if(!W.length)return h+emptyState("No EF welds logged","Each field EF joint gets its own M1.T092 ITR. Press New EF weld ITR to log the first one.");
   if(!L.length)return h+emptyState("No matches","Try a different search or welder.");
-  const filt=!!(S.q||S.fil.welder);const groups=areaGroups(L);
+  const filt=!!S.q;const groups=areaGroups(L);
   const row=r=>{const d=r.data||{};const x=itrState(r);
     return '<tr data-act="open" data-c="itrs" data-id="'+r.id+'"><td class="no">'+esc(d.weldNo||"—")+exTag(r)+'</td><td class="mono">'+esc(r.no)+'</td><td class="mono">'+esc(r.drawing||"—")+'</td><td class="mono">'+esc(d.size||"—")+'</td><td>'+esc(d.fitting||"—")+'</td><td>'+esc(d.welder||"—")+(d.accred?'<div class="sub mono">'+esc(d.accred)+'</div>':"")+'</td><td class="mono">'+au(r.date)+'</td><td>'+pill(x.s)+(x.fail?' <span class="flag red">FAIL</span>':"")+(x.issued?' <span class="flag blu">PDF</span>':"")+'</td></tr>'};
   h+=areaToggle("welds",groups);
@@ -1397,7 +1397,7 @@ function viewMivs(){
   const TH='<tr><th>MIV no.</th><th>Date</th><th>Supplier</th><th>Docket / PO</th><th>Items</th><th>Certs</th><th>S1.T016 ITR</th><th>Result</th></tr>';
   const mrow=r=>{const itr=S.itrs.find(i=>i.tpl==="S1.T016"&&i.data&&i.data.miv===r.no);
     return '<tr data-act="open" data-c="mivs" data-id="'+r.id+'"><td class="no">'+esc(r.no)+exTag(r)+'</td><td class="mono">'+au(r.date)+'</td><td>'+esc(r.supplier||"—")+'</td><td class="mono">'+esc(r.docket||"—")+'<div class="sub">'+esc(r.po||"")+'</div></td><td>'+esc(r.desc||"—")+((r.files||[]).length?'<div class="sub">'+r.files.length+' document'+(r.files.length>1?"s":"")+'</div>':"")+'</td><td>'+esc(r.certs||"—")+'</td><td class="mono">'+(itr?esc(itr.no):'<span class="flag blu">NONE</span>')+'</td><td>'+pill(r.result||"Pending")+'</td></tr>'};
-  const groups=areaGroups(L);const filt=!!(S.q||S.fil.miv);h+=areaToggle("mivs",groups);
+  const groups=areaGroups(L);const filt=!!S.q;h+=areaToggle("mivs",groups);
   groups.forEach(({a,xs})=>{const k="mivs|area|"+a;const op=filt||groups.length===1||!!S.openGrp[k];const acc=xs.filter(r=>/^Accepted/.test(r.result||"")).length;
     h+='<details class="agrp" data-grp="'+esc(k)+'"'+(op?" open":"")+'><summary><span class="an">'+esc(a)+'</span><span class="am">'+xs.length+' MIV'+(xs.length>1?"s":"")+' · '+acc+' accepted</span></summary><div class="tablebox"><table class="reg"><thead>'+TH+'</thead><tbody>'+xs.map(mrow).join("")+'</tbody></table></div></details>'});
   return h}
@@ -1512,7 +1512,7 @@ function viewDrawings(){
   /* grouped like the EF weld log: one collapsible black bar per work area / job pack, grey sub-headings per drawing type */
   const ar=sett().areas;const pk=[...new Set(L.map(o=>o.p))].sort((a,b)=>{const ia=ar.indexOf(a.area),ib=ar.indexOf(b.area);return (ia<0?99:ia)-(ib<0?99:ib)||String(a.name).localeCompare(b.name)});
   const ICO={"Field weld maps":"WELD","Marked-up isos":"ISO","P&ID weld mark-ups":"P&ID","Flange tag mark-ups":"TAG","Pressure test mark-ups":"TEST","P&IDs":"P&ID","Layouts & GA drawings":"GA","Piping drawings":"ISO","Support drawings":"SUPP","Structural drawings":"STR","Bolt tension specs":"TORQ","Packing lists":"PACK","Model shots":"IMG","ITPs":"ITP"};
-  const filt=!!(q||S.dcat||S.darea);
+  const filt=!!q;
   if(pk.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="draw" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="draw" data-o="">Hide all areas</button></div>';
   pk.forEach(p=>{const xs=L.filter(o=>o.p===p);const k="draw|area|"+p.id;const open=filt||pk.length===1||S.openGrp[k];
     const last=au(xs.map(o=>o.f.at||"").sort().pop());const isos=xs.filter(o=>/isos?$|Piping drawings/i.test(o.f.cat)).length;
@@ -1590,7 +1590,7 @@ function viewPtPids(){
   h+='<div class="chips">'+[["","All"]].concat(PT_PID_CATS.filter(c=>cc[c]).map(c=>[c,c])).map(([v,l])=>'<button class="chip" data-act="ptcat" data-v="'+esc(v)+'" aria-pressed="'+(cat===v)+'">'+esc(l)+' <span class="mono">'+cc[v]+'</span></button>').join("")+'</div>';
   if(!L.length)return h+emptyState("Nothing matches","Try part of the TP number, e.g. 5262, or a P&ID sheet, e.g. 16411-120.");
   const groups=PT_AREA_ORDER.filter(a=>L.some(o=>o.area===a)).concat([...new Set(L.map(o=>o.area))].filter(a=>!PT_AREA_ORDER.includes(a)));
-  const ICO={"Pressure test mark-ups":"TEST","Flange tag mark-ups":"TAG","P&ID weld mark-ups":"WELD"};const filt=!!(q||cat);
+  const ICO={"Pressure test mark-ups":"TEST","Flange tag mark-ups":"TAG","P&ID weld mark-ups":"WELD"};const filt=!!q;
   if(groups.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="ptm" data-o="">Hide all areas</button></div>';
   groups.forEach(g=>{const xs=L.filter(o=>o.area===g);const k="ptm|area|"+g;const open=filt||groups.length===1||S.openGrp[k];let body="";
     PT_PID_CATS.forEach(c=>{const ys=xs.filter(o=>o.f.cat===c).sort((a,b)=>String(a.f.name).localeCompare(b.f.name));if(!ys.length)return;
@@ -1630,7 +1630,7 @@ function viewSurvey(){const sv=sett().survey||{};const all=svItems();
   const q=(S.sq||"").trim();
   const L=all.filter(i=>(!S.sfil||(S.sfil==="mdr"?i.mdr:i.status===S.sfil))&&(!q||svHit(i,q)));
   if(!L.length)return h+emptyState("No surveys match","Try an equipment tag like PU5872, or an area name.");
-  const filt=!!(q||S.sfil);
+  const filt=!!q;
   const areas=[...new Set([...SV_AREAS,...L.map(i=>i.area||"General")])].filter(a=>L.some(i=>(i.area||"General")===a));
   if(areas.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="survey" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="survey" data-o="">Hide all areas</button></div>';
   areas.forEach(a=>{const xs=L.filter(i=>(i.area||"General")===a);const k="survey|area|"+a;const open=filt||areas.length===1||!!S.openGrp[k];
@@ -2009,8 +2009,8 @@ function buildRegister(which,sub){
 
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-  if(a==="nav"){S.view=b.dataset.v;S.q="";S.setDraft=null;render();window.scrollTo(0,0);return}
-  if(a==="goto"){S.view=b.dataset.v;S.q="";if(b.dataset.f)S.fil.itr=b.dataset.f;render();window.scrollTo(0,0);return}
+  if(a==="nav"){if(S.view!==b.dataset.v)S.openGrp={};S.view=b.dataset.v;S.q="";S.setDraft=null;render();window.scrollTo(0,0);return}
+  if(a==="goto"){if(S.view!==b.dataset.v)S.openGrp={};S.view=b.dataset.v;S.q="";if(b.dataset.f)S.fil.itr=b.dataset.f;render();window.scrollTo(0,0);return}
   if(a==="gopack"){const ok=S.draft?await flush():true;if(S.draft&&!ok&&!S.closeArmed){toast("Not saved yet. Check your signal.",true);return}closeDrawer();S.view="pack";S.packSlug=b.dataset.v;S.pq="";render();window.scrollTo(0,0);return}
   if(a==="jump"){const t=document.getElementById(b.dataset.v);if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
   if(a==="fil"){S.fil[b.dataset.k]=b.dataset.v;render();return}
