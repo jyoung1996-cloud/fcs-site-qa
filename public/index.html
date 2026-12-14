@@ -516,6 +516,24 @@ details.tpk[open]>summary::after{content:"";transform:rotate(45deg);margin-top:-
 .svn{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2)}
 .svf{border:1px solid var(--line)}
 .doc.sup a{color:var(--ink-2)}
+
+/* One drop-down style everywhere: area drop-downs and test packs match the job pack cards */
+.agrp{border:1px solid var(--line);background:var(--sheet);margin-bottom:8px}
+.agrp>summary,.agrp>summary:hover{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:12px 14px;min-height:50px;border-left:5px solid var(--line);flex-wrap:nowrap}
+.agrp>summary{background:var(--sheet)}
+.agrp>summary:hover{background:var(--line-2)}
+.agrp>summary .an{grid-column:1;grid-row:1;font-family:var(--f-body);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);flex:none;order:0}
+.agrp>summary .am{grid-column:1;grid-row:2;font-family:var(--f-body);font-size:12.5px;font-weight:400;color:var(--ink-2);text-align:left;white-space:normal;opacity:1;order:0;flex-basis:auto}
+.agrp>summary::after{grid-column:2;grid-row:1/3;width:10px;height:10px;border-right:2.5px solid var(--ink-2);border-bottom:2.5px solid var(--ink-2);margin:0 4px 0 2px;order:0}
+.agrp[open]{border-color:var(--ink-3);border-left:5px solid var(--red)}
+.agrp[open]>summary{background:var(--label);border-left:0;padding-left:14px;border-bottom:1px solid var(--line)}
+.agrp[open]>summary::after{margin-top:-5px}
+.agrp .dr-body:has(>details.tpk){display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--ground);border:0}
+.agrp .dr-body>details.tpk{border:1px solid var(--line);background:var(--sheet)}
+.agrp .dr-body>details.tpk[open]{border-color:var(--ink-3);border-left:5px solid var(--red)}
+.agrp .dr-body>details.tpk>summary{border-left:5px solid var(--line);border-bottom:0}
+.agrp .dr-body>details.tpk[open]>summary{border-left:0;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.agrp>summary{padding:12px}.agrp>summary .an{font-size:15px}.agrp>summary .am{text-align:left}}
 </style>
 
 <header class="band">
