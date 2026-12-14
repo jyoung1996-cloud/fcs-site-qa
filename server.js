@@ -119,7 +119,12 @@ async function applyBundle(buf) {
     for (const x of lib) if (x.cat === "Registers" && re.test(x.name || "")) { x.cat = "Superseded registers"; x.note = ((x.note || "") + " · replaced by " + e.name).replace(/^ · /, ""); }
     lib.push(e);
   }
-  const ns = Object.assign({}, st, { library: lib }, B.testpacks ? { testpacks: B.testpacks } : {});
+  const ns = Object.assign({}, st, { library: lib }, B.testpacks ? { testpacks: B.testpacks } : {}, B.settings || {});
+  // keep any files from the previous upload list that are still waiting
+  const prev = (await pool.query("SELECT value FROM config WHERE key='import_manifest'")).rows[0];
+  const haveAid = new Set((await pool.query("SELECT aid FROM files")).rows.map(r => r.aid));
+  const inNew = new Set(B.manifest.items.map(x => x.aid));
+  for (const x of ((prev && prev.value && prev.value.items) || [])) if (!x.bundle && !inNew.has(x.aid) && !haveAid.has(x.aid)) B.manifest.items.push(x);
   const c = await pool.connect();
   const up = "INSERT INTO docs (col,id,data,deleted,seq,updated_at) VALUES ($1,$2,$3,false,nextval('doc_seq'),now()) ON CONFLICT (col,id) DO UPDATE SET data=$3, deleted=false, seq=nextval('doc_seq'), updated_at=now()";
   try {

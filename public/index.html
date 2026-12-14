@@ -485,6 +485,37 @@ details.tpk[open]>summary::after{content:"";transform:rotate(45deg);margin-top:-
 .thm button[aria-pressed="true"]{background:#ffffff;color:#141414}
 .thm button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 @media (max-width:640px){.band-r{flex-direction:column;align-items:flex-end;gap:6px}.thm button{font-size:9.5px;padding:5px 8px;min-height:26px}}
+
+/* Schedule & forecast panel */
+.sch-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.sch-d{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.sch-d.late{border-top-color:var(--red)}.sch-d.ok{border-top-color:var(--pass)}
+.sch-d .k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.sch-d .v{font-size:22px;font-weight:600;color:var(--ink)}
+.sch-d .n{font-size:12.5px;color:var(--ink-2)}
+.sch-d.late .n{color:var(--red)}
+.sch-row{display:grid;grid-template-columns:minmax(150px,260px) minmax(80px,1fr) 64px 116px 64px;gap:12px;align-items:center}
+.sch-row .an{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.sch-row .ac{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-2);text-align:right}
+.sch-row .sf{font-size:12.5px;color:var(--ink-2)}
+.sch-row .st{justify-self:end;width:max-content}
+.sch-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-2)}
+.docs:has(>details[data-grp^="sched|"]){margin-bottom:26px}
+.sch-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+@media (max-width:640px){.sch-row{grid-template-columns:minmax(0,1fr) 54px;row-gap:4px}.sch-row .bar{grid-column:1/-1;order:3}.sch-row .ac{order:2}.sch-row .sf{order:4}.sch-row .st{order:5}.sch-k{grid-template-columns:1fr 1fr}.sch-d .v{font-size:18px}}
+
+/* Surveying */
+.svlist{display:flex;flex-direction:column}
+.svc{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.svc:last-child{border-bottom:0}
+.svh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.svt{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.svkv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 16px;margin:0}
+.svkv div{min-width:0}.svkv dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.svkv dd{margin:1px 0 0;font-size:13.5px;overflow-wrap:anywhere}
+.svn{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2)}
+.svf{border:1px solid var(--line)}
+.doc.sup a{color:var(--ink-2)}
 </style>
 
 <header class="band">
@@ -680,7 +711,7 @@ const DEF_STATES=["Open","Fixed – to verify","Closed"];
 /* ---------- state ---------- */
 const S={view:"dash",q:"",fil:{},itrs:[],mivs:[],ncrs:[],defects:[],packs:[],settings:null,loaded:false,
   mode:"loading",canWrite:true,canEdit:true,draft:null,dcol:null,armed:false,clearArmed:false,
-  dirty:false,saveMsg:"",saveErr:false,uploading:0,lb:null,packSlug:"",closeArmed:false,pq:"",openGrp:{},dq:"",darea:"",dcat:""};
+  dirty:false,saveMsg:"",saveErr:false,uploading:0,lb:null,packSlug:"",closeArmed:false,pq:"",openGrp:{},dq:"",darea:"",dcat:"",sq:"",sfil:""};
 let db=null,downloads=null,assets=null;
 
 /* ---------- helpers ---------- */
@@ -787,8 +818,8 @@ function refCount(aid,skipCol,skipId){let n=0;["itrs","packs"].forEach(c=>S[c].f
 async function dropAsset(aid,col,id,st){if(!assets||!aid||st)return;if(refCount(aid,col,id))return;try{await assets.delete(aid)}catch(e){}}
 
 /* ---------- nav ---------- */
-const NAV=[["dash","Dashboard"],["itrs","ITRs"],["pressure","Pressure testing"],["packs","Job packs"],["drawings","Drawing register"],["mivs","MIV register"],["library","Procedures & registers"],["ncrs","NCRs"],["defects","Defects"],["attn","Needs attention"],["settings","Project setup"]];
-function navCount(k){if(k==="pressure")return tpItems().length||"";if(k==="attn")return S.loaded?attnItems(S.itrs.map(r=>({r,x:itrState(r)}))).length:"";if(k==="library")return (sett().library||[]).length;if(k==="itrs")return S.itrs.length;if(k==="welds")return S.itrs.filter(r=>r.tpl==="M1.T092").length;if(k==="mivs")return S.mivs.length;if(k==="packs")return S.packs.length;if(k==="drawings")return S.packs.reduce((t,p)=>t+(p.docs||[]).length,0);
+const NAV=[["dash","Dashboard"],["itrs","ITRs"],["pressure","Pressure testing"],["survey","Surveying"],["packs","Job packs"],["drawings","Drawing register"],["mivs","MIV register"],["library","Procedures & registers"],["ncrs","NCRs"],["defects","Defects"],["attn","Needs attention"],["settings","Project setup"]];
+function navCount(k){if(k==="survey")return svItems().length||"";if(k==="pressure")return tpItems().length||"";if(k==="attn")return S.loaded?attnItems(S.itrs.map(r=>({r,x:itrState(r)}))).length:"";if(k==="library")return (sett().library||[]).length;if(k==="itrs")return S.itrs.length;if(k==="welds")return S.itrs.filter(r=>r.tpl==="M1.T092").length;if(k==="mivs")return S.mivs.length;if(k==="packs")return S.packs.length;if(k==="drawings")return S.packs.reduce((t,p)=>t+(p.docs||[]).length,0);
   if(k==="ncrs")return S.ncrs.filter(r=>r.status!=="Closed").length;if(k==="defects")return S.defects.filter(r=>r.status!=="Closed").length;return ""}
 function renderNav(){const cur=S.view==="pack"?"packs":PT_VIEWS.includes(S.view)?"pressure":S.view;
   const b=NAV.map(([k,l])=>(k==="settings"?'<div class="sep"></div>':"")+'<button class="navb" data-act="nav" data-v="'+k+'"'+(cur===k?' aria-current="page"':"")+'><span>'+l+'</span><span class="ct">'+navCount(k)+'</span></button>').join("");
@@ -803,7 +834,7 @@ function render(){
   renderNav();
   const a=document.activeElement,aid=a&&a.id,sel=a&&a.selectionStart;
   const v=$("#view");
-  v.innerHTML=({dash:viewDash,itrs:viewItrs,welds:viewWelds,pressure:viewPressure,ptpid:viewPtPids,attn:viewAttn,packs:viewPacks,pack:viewPack,drawings:viewDrawings,mivs:viewMivs,ncrs:viewNcrs,defects:viewDefects,library:viewLibrary,settings:viewSettings}[S.view]||viewDash)();
+  v.innerHTML=({dash:viewDash,itrs:viewItrs,welds:viewWelds,pressure:viewPressure,ptpid:viewPtPids,survey:viewSurvey,attn:viewAttn,packs:viewPacks,pack:viewPack,drawings:viewDrawings,mivs:viewMivs,ncrs:viewNcrs,defects:viewDefects,library:viewLibrary,settings:viewSettings}[S.view]||viewDash)();
   drawQRs(v);
   if(aid&&!$("#drawer").contains(a)){const n=document.getElementById(aid);if(n&&n!==a){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
 }
@@ -814,6 +845,27 @@ function csvBtn(col){return downloads?'<button class="btn ghost" data-act="csv" 
 function emptyState(t,s){return '<div class="empty"><b>'+t+'</b>'+s+'</div>'}
 function loadingOr(html){return S.loaded?html:emptyState("Loading records…","Your registers appear here as soon as they load.")}
 
+/* ---------- schedule & forecast panel (FCS Primavera schedule summary in settings.schedule) ---------- */
+function schedPanel(){const sc=sett().schedule;if(!sc||!sc.counts)return "";
+  const fd=v=>v==null?"—":(v>0?"+":"")+v+" d";
+  const fcls=v=>v==null?"open":v<0?"bad":v<3?"prog":"done";
+  const ymd=d=>String(d||"").split("/").reverse().join("");
+  let h='<h2 class="sec">Schedule &amp; forecast</h2>';
+  h+='<p class="hint" style="margin:-6px 0 12px">'+esc(sc.title||"FCS schedule")+' · data date '+esc(sc.dataDate||"")+' · '+sc.counts.complete+' of '+sc.counts.total+' activities complete, '+sc.counts.active+' in progress</p>';
+  h+='<div class="sch-k"><div class="sch-d"><span class="k">Contract PC</span><span class="v mono">'+esc(sc.contractPC||"—")+'</span><span class="n">Mandatory milestone</span></div>'+
+    (sc.forecasts||[]).map(f=>{const late=ymd(f.pc)>ymd(sc.contractPC);return '<div class="sch-d'+(late?" late":" ok")+'"><span class="k">'+esc(f.name)+'</span><span class="v mono">'+esc(f.pc)+'</span><span class="n">'+(late?"Behind contract PC":"Meets contract PC")+' · float '+fd(f.float)+'</span></div>'}).join("")+'</div>';
+  h+='<div class="bars sch-wf">'+(sc.workfronts||[]).filter(w=>/^Workfront|Close Out/.test(w.name)).map(w=>{const pc=w.total?Math.round(w.complete/w.total*100):0;
+    return '<div class="sch-row"><span class="an">'+esc(w.name)+'</span><div class="bar" role="img" aria-label="'+esc(w.name)+': '+w.complete+' of '+w.total+' activities complete"><i class="c-closed" style="width:'+pc+'%"></i><i class="c-prog" style="width:'+(w.total?(w.active/w.total*100).toFixed(1):0)+'%"></i></div><span class="ac">'+w.complete+'/'+w.total+'</span><span class="sf mono">Finish '+esc(w.finish)+'</span><span class="st '+fcls(w.minFloat)+'">'+fd(w.minFloat==null?null:Math.round(w.minFloat*10)/10)+'</span></div>'}).join("")+
+    '<div class="sch-leg"><span><i class="c-closed"></i>Complete</span><span><i class="c-prog"></i>In progress</span><span>Float is the worst open activity, in working days</span></div></div>';
+  const tbl=xs=>'<div class="tablebox"><table class="reg"><thead><tr><th>Activity</th><th>Workfront</th><th>Start</th><th>Finish</th><th>Float</th><th>Status</th></tr></thead><tbody>'+xs.map(a=>'<tr><td><span class="mono">'+esc(a.id)+'</span> · '+esc(a.name)+'</td><td>'+esc(String(a.wf||"").replace(/ – .*/,""))+'</td><td class="mono">'+esc(a.start)+'</td><td class="mono">'+esc(a.finish)+'</td><td><span class="st '+fcls(a.float)+'">'+fd(a.float)+'</span></td><td>'+esc(a.status)+'</td></tr>').join("")+'</tbody></table></div>';
+  const grp=(k,title,sub,xs)=>xs&&xs.length?'<details class="grp" data-grp="'+k+'"'+(grpOpen(k,false)?" open":"")+'><summary class="gh"><span class="gt">'+esc(title)+'<span class="gm">'+esc(sub)+'</span></span><span class="gc">'+xs.length+'</span><span class="gx" aria-hidden="true"></span></summary>'+tbl(xs)+'</details>':"";
+  const files=sc.files||[];
+  h+='<div class="docs" style="margin-top:12px">'+
+    grp("sched|late","Behind – negative float","Open activities that push the finish past the contract PC",sc.late)+
+    grp("sched|qa","QA, testing and survey coming up","QA, pressure test and survey activities still to do",sc.qa)+
+    grp("sched|next","Next 3 weeks","Activities starting before "+esc(sc.nextTo||""),sc.next)+
+    (files.length?'<details class="grp" data-grp="sched|files"'+(grpOpen("sched|files",false)?" open":"")+'><summary class="gh"><span class="gt">Schedule files</span><span class="gc">'+files.length+'</span><span class="gx" aria-hidden="true"></span></summary><div>'+files.map(f=>{const u=fUrl(f);return '<div class="doc"><div class="ico">PDF</div><div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><div class="meta">'+esc([f.note||"",f.saved?"Saved "+f.saved:"",kb(f.size)].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a></div></div>'}).join("")+'</div></details>':"")+'</div>';
+  return h}
 function viewDash(){
   const st=sett();const T=today();
   const itr=S.itrs.map(r=>({r,x:itrState(r)}));
@@ -831,8 +883,10 @@ function viewDash(){
     tile("itrs",prog.length,"ITRs","Started, not yet signed off",false,"In progress")+
     tile("ncrs",openN.length,"Open NCRs",openN.filter(overdue).length+" overdue",openN.some(overdue))+
     tile("mivs",mivM.length,"Deliveries this month",pend.length+" pending inspection",pend.length>0)+
+    (svItems().length?tile("survey",svItems().filter(i=>i.status==="Complete").length+"/"+svItems().length,"Surveys complete",svItems().filter(i=>i.status==="Needed").length+" needed · "+svItems().filter(i=>i.status==="Scheduled").length+" scheduled",svItems().some(i=>i.status==="Needed")):"")+
     tile("pressure",tpItems().length,"Pressure test packs",ptMarkDocs(PT_PID_CATS).length+" marked-up P&IDs · "+S.itrs.filter(r=>r.tpl==="M1.T092").length+" EF welds")+'</div>';
   if(!S.loaded)return h+emptyState("Loading records…","Your registers appear here as soon as they load.");
+  h+=schedPanel();
   h+='<div class="cols"><div>';
   h+='<h2 class="sec">ITR progress by area</h2>'+areaBars(itr);
   h+='</div><div><h2 class="sec">Recent activity</h2>'+recent()+'</div></div>';
@@ -1183,6 +1237,51 @@ function viewPtPids(){
       const kc="ptm|cat|"+g+"|"+c;const oc=!!q||grpOpen(kc,false);
       body+='<details class="grp" data-grp="'+esc(kc)+'"'+(oc?" open":"")+'><summary class="gh"><span class="gt">'+esc(c)+'</span><span class="gc">'+ys.length+'</span><span class="gx" aria-hidden="true"></span></summary><div>'+ys.map(({f})=>tpDocRow(f,f.name,ICO[c]||"PDF",fdate(f)||(f.rev?"Rev "+f.rev:""))).join("")+'</div></details>'});
     h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(g)+'</span><span class="am">'+xs.length+' file'+(xs.length>1?"s":"")+'</span></summary><div class="docs dr-body">'+body+'</div></details>'});
+  return h}
+/* ---------- surveying: every survey on the project, what's done and what's needed, MDR list ---------- */
+const SV_AREAS=["MF Area","MF Trench Area","MF CIP EFM Area","CF Area","RO Pass 1 Area","RO Pass 2 Area","RO Pass 2 Trench","RO CIP Area","Permeate Tank Area","General"];
+const SV_TYPES=["Set-out","Pre-grout level & alignment","Pipe support survey & alignment","Verticality","As-built","Final survey","Other"];
+const SV_ST=["Complete","Provisional","Draft","Needed","Scheduled"];
+function svItems(){const sv=sett().survey;return (sv&&sv.items)||[]}
+function svCls(st){return st==="Complete"?"done":st==="Needed"?"bad":st==="Scheduled"?"open":"prog"}
+function svHit(it,q){q=q.toLowerCase();return [it.item,it.tags,it.area,it.type,it.required_by,it.surveyor,it.result,it.notes,(it.files||[]).map(f=>f.name).join(" ")].join(" ").toLowerCase().includes(q)}
+function svFile(f){const u=fUrl(f);const cur=f.current!==false;
+  return '<div class="doc'+(cur?"":" sup")+'"><div class="ico">'+esc(({"Report":"RPT","Plot":"PLOT","As-built":"ASB","Draft":"DOC","Grout cert":"CERT","Grout ITR":"ITR"})[f.kind]||"PDF")+'</div><div style="min-width:0"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><div class="meta">'+esc([cur?"":"Superseded",f.kind||"",f.rev?"Rev "+f.rev:"",f.saved?"Saved "+f.saved:"",kb(f.size)].filter(Boolean).join(" · "))+'</div></div><div class="acts"><a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a></div></div>'}
+function svCard(it){const notes=String(it.notes||"").split(/\n|;\s*/).map(x=>x.replace(/^[-•]\s*/,"").trim()).filter(Boolean);
+  const kv=[["Type",it.type],["Tags",it.tags],["Surveyor",it.surveyor],[it.status==="Needed"||it.status==="Scheduled"?"Due":"Date",it.status==="Needed"||it.status==="Scheduled"?(it.due||it.date):it.date],["Required by",it.required_by],["Result",it.result],["MDR",it.mdr?"Yes":""]].filter(x=>x[1]);
+  return '<div class="svc"><div class="svh"><span class="svt">'+esc(it.item)+'</span>'+pill(it.status||"Needed").replace('class="st ','class="st '+svCls(it.status)+' ')+'</div>'+
+    '<dl class="svkv">'+kv.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'+
+    (notes.length?'<ul class="svn">'+notes.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>':"")+
+    ((it.files||[]).length?'<div class="docs svf">'+it.files.map(svFile).join("")+'</div>':'')+'</div>'}
+function svCsv(){const rows=[["Area","Item","Tags","Type","Status","Date","Surveyor","Result","Required by","Record","Rev","In MDR"]];
+  svItems().forEach(it=>{const f=(it.files||[]).find(x=>x.current!==false&&x.kind!=="Draft");rows.push([it.area,it.item,it.tags,it.type,it.status,it.date||it.due||"",it.surveyor,it.result,it.required_by,f?f.name:"",f?f.rev||"":"",it.mdr?"Yes":"No"])});
+  const csv=rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="FCS survey register "+au(today()).replace(/\//g,"-")+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function viewSurvey(){const sv=sett().survey||{};const all=svItems();
+  let h=head("Surveying","Every survey on the project: what's done, what's still provisional and what's still needed. The MDR list at the bottom is ready for the survey section.",all.length?'<button class="btn ghost" data-act="svcsv">Download register (CSV)</button>':"");
+  if(!S.loaded)return h+loadingOr("");
+  if(!all.length)return h+emptyState("No surveys yet","The survey register appears here once it is loaded.");
+  const cnt=k=>all.filter(i=>i.status===k).length;
+  h+='<div class="tb" style="margin-bottom:16px">'+[["Surveys",all.length],["Complete",cnt("Complete")],["Provisional / draft",cnt("Provisional")+cnt("Draft")],["Needed",cnt("Needed")],["Scheduled",cnt("Scheduled")]].map(([k,v])=>'<div><div class="k">'+k+'</div><div class="v mono">'+v+'</div></div>').join("")+'</div>';
+  if(sv.made)h+='<p class="hint" style="margin:-6px 0 12px">Register built from the project folder on '+esc(sv.made)+(sv.note?" · "+esc(sv.note):"")+'</p>';
+  h+='<div class="toolbar">'+searchBoxId("sq","Search equipment tag, area, report or surveyor",S.sq)+'</div>';
+  const chips=[["","All",all.length]].concat(SV_ST.map(k=>[k,k,cnt(k)]).filter(x=>x[2])).concat([["mdr","MDR records",all.filter(i=>i.mdr).length]]);
+  h+='<div class="chips">'+chips.map(([v,l,n])=>'<button class="chip" data-act="sfil" data-v="'+esc(v)+'" aria-pressed="'+(S.sfil===v)+'">'+esc(l)+' <span class="mono">'+n+'</span></button>').join("")+'</div>';
+  const q=(S.sq||"").trim();
+  const L=all.filter(i=>(!S.sfil||(S.sfil==="mdr"?i.mdr:i.status===S.sfil))&&(!q||svHit(i,q)));
+  if(!L.length)return h+emptyState("No surveys match","Try an equipment tag like PU5872, or an area name.");
+  const filt=!!(q||S.sfil);
+  const areas=[...new Set([...SV_AREAS,...L.map(i=>i.area||"General")])].filter(a=>L.some(i=>(i.area||"General")===a));
+  if(areas.length>1)h+='<div class="agrp-tools"><button class="btn ghost" data-act="agrpall" data-v="survey" data-o="1">Show all areas</button><button class="btn ghost" data-act="agrpall" data-v="survey" data-o="">Hide all areas</button></div>';
+  areas.forEach(a=>{const xs=L.filter(i=>(i.area||"General")===a);const k="survey|area|"+a;const open=filt||areas.length===1||!!S.openGrp[k];
+    const need=xs.filter(i=>i.status==="Needed").length,done=xs.filter(i=>i.status==="Complete").length;
+    const types=[...new Set([...SV_TYPES,...xs.map(i=>i.type||"Other")])].filter(t=>xs.some(i=>(i.type||"Other")===t));
+    const body='<div class="docs">'+types.map(t=>{const ts=xs.filter(i=>(i.type||"Other")===t);const kc="survey|type|"+a+"|"+t;const oc=filt||grpOpen(kc,false);const tn=ts.filter(i=>i.status==="Needed").length;
+      return '<details class="grp" data-grp="'+esc(kc)+'"'+(oc?" open":"")+'><summary class="gh"><span class="gt">'+esc(t)+'<span class="gm">'+ts.filter(i=>i.status==="Complete").length+' complete'+(tn?' · '+tn+' needed':'')+'</span></span><span class="gc">'+ts.length+'</span><span class="gx" aria-hidden="true"></span></summary><div class="svlist">'+ts.map(svCard).join("")+'</div></details>'}).join("")+'</div>';
+    h+='<details class="agrp" data-grp="'+esc(k)+'"'+(open?" open":"")+'><summary><span class="an">'+esc(a)+'</span><span class="am">'+xs.length+' survey'+(xs.length>1?"s":"")+' · '+done+' complete'+(need?' · '+need+' needed':'')+'</span></summary>'+body+'</details>'});
+  const mdr=all.filter(i=>i.mdr);
+  if(mdr.length){h+='<h2 class="sec" style="margin-top:26px">MDR – survey section</h2><p class="hint">Current issued survey records, in area order. Download the register for the full list with revisions.</p><div class="docs"><details class="grp" data-grp="survey|mdr"'+(grpOpen("survey|mdr",false)?" open":"")+'><summary class="gh"><span class="gt">MDR survey records</span><span class="gc">'+mdr.length+'</span><span class="gx" aria-hidden="true"></span></summary><div class="tablebox"><table class="reg"><thead><tr><th>#</th><th>Area</th><th>Survey</th><th>Record</th><th>Rev</th><th>Date</th></tr></thead><tbody>'+
+    mdr.sort((x,y)=>SV_AREAS.indexOf(x.area)-SV_AREAS.indexOf(y.area)||SV_TYPES.indexOf(x.type)-SV_TYPES.indexOf(y.type)).map((it,n)=>{const f=(it.files||[]).find(x=>x.current!==false&&x.kind!=="Draft")||{};return '<tr><td class="mono">'+(n+1)+'</td><td>'+esc(it.area)+'</td><td>'+esc(it.item)+'</td><td>'+(f.aid?'<a href="'+esc(fUrl(f))+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>':"—")+'</td><td class="mono">'+esc(f.rev||"")+'</td><td class="mono">'+esc(it.date||"")+'</td></tr>'}).join("")+'</tbody></table></div></details></div>'}
   return h}
 /* ---------- procedures & registers (project library) ---------- */
 const LIB_CATS=["Procedures & methodologies","TRAs & SWMS","QA plans","Registers","Other"];
@@ -1556,6 +1655,8 @@ document.addEventListener("click",async e=>{
   if(a==="jump"){const t=document.getElementById(b.dataset.v);if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
   if(a==="fil"){S.fil[b.dataset.k]=b.dataset.v;render();return}
   if(a==="dcat"){S.dcat=b.dataset.v;render();return}
+  if(a==="sfil"){S.sfil=b.dataset.v;render();return}
+  if(a==="svcsv"){svCsv();return}
   if(a==="ptcat"){S.ptcat=b.dataset.v;render();return}
   if(a==="new"){const c=b.dataset.v;if(c==="itrs"){openPicker();return}openDrawer(c,blank(c));return}
   if(a==="newpack"){openDrawer("packs",blank("packs"));return}
@@ -1614,6 +1715,7 @@ function onEdit(e){const el=e.target;
   if(el.id==="q"){S.q=el.value;render();return}
   if(el.id==="pq"){S.pq=el.value;render();return}
   if(el.id==="dq"){S.dq=el.value;render();return}
+  if(el.id==="sq"){S.sq=el.value;render();const n=$("#sq");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
   if(el.id==="tq"||el.id==="mq"){S[el.id]=el.value;render();const n=$("#"+el.id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
   if(el.id==="lq"){S.lq=el.value;render();const n=$("#lq");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
   if(el.id==="darea"){S.darea=el.value;S.dcat="";render();return}
@@ -1658,7 +1760,7 @@ function openPicker(){S.dcol=null;S.draft=null;$("#scrim").hidden=false;const dr
 function closePicker(){if(!S.draft&&!$("#drawer").hidden){$("#drawer").hidden=true;$("#scrim").hidden=true}}
 
 /* ---------- routing + boot ---------- */
-const VIEWS=["dash","attn","itrs","welds","pressure","ptpid","packs","drawings","mivs","ncrs","defects","library"];
+const VIEWS=["dash","attn","itrs","welds","pressure","ptpid","survey","packs","drawings","mivs","ncrs","defects","library"];
 function hashView(){const h=String(location.hash||"");const m=h.match(/^#pack-([a-z0-9-]+)$/);if(m){S.view="pack";S.packSlug=m[1];return true}
   const v=h.replace(/^#/,"");if(VIEWS.includes(v)){S.view=v;return true}return false}
 function route(){if(hashView()){if(S.draft)closeDrawer();render();window.scrollTo(0,0)}}
