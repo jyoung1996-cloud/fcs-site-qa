@@ -39,6 +39,8 @@ a{color:inherit}
 <li>Keep this page open until it says <b>Finished</b>. If it stops, choose the folder again: anything already uploaded is skipped.</li>
 </ol>
 <label class="pick" id="mfpick" hidden>Choose project folder<input id="mfin" type="file" webkitdirectory directory multiple></label>
+<label class="pick" id="mfpick2" hidden>Choose files<input id="mfin2" type="file" multiple></label>
+<p id="mfhint" class="st" hidden></p>
 <div class="bar" aria-hidden="true"><i id="mfbar"></i></div>
 <div id="mfst" class="st" role="status" aria-live="polite"></div>
 <div id="mflog" class="log" hidden></div>
@@ -74,7 +76,9 @@ async function mfLoad(){MF=await j("/api/import/manifest");const need=MF.items.f
   const nb=need.reduce((a,x)=>a+x.size,0);
   if(need.length&&need.every(x=>x.bundle)){$("#mf").textContent="An update for the app is ready"+(MF.made?" ("+MF.made+")":"")+". Choose the project folder to load it and upload the new files.";$("#mfsteps").hidden=false;$("#mfpick").hidden=false;return}
   $("#mf").textContent=need.length?need.length+" of "+MF.items.length+" files still to upload ("+mb(nb)+")"+(MF.made?" · list made "+MF.made:""):"All "+MF.items.length+" files are uploaded.";
-  $("#mfsteps").hidden=!need.length;$("#mfpick").hidden=!need.length}
+  $("#mfsteps").hidden=!need.length;$("#mfpick").hidden=!need.length;
+  if(MF.mode==="files"&&need.length){$("#mfsteps").hidden=true;$("#mfpick").hidden=true;$("#mfpick2").hidden=false;$("#mfhint").hidden=false;$("#mfhint").textContent=MF.hint||"Press Choose files and pick the files (or zip files) you sent. Only the listed files are uploaded.";}
+  else{$("#mfpick2").hidden=true;$("#mfhint").hidden=true}}
 mfLoad().catch(e=>$("#mf").textContent="Couldn't check: "+e.message);
 const mlog=t=>{const l=$("#mflog");l.hidden=false;l.textContent+=t+"\n";l.scrollTop=l.scrollHeight};
 const norm=p=>p.replace(/\\/g,"/").toLowerCase();
@@ -99,6 +103,30 @@ $("#mfin").addEventListener("change",async e=>{
   if(!again)break}
   if(missing.length)mlog(missing.length+" listed file(s) weren't in the folder you picked, e.g. "+missing.slice(0,3).map(x=>x.rel).join("; "));
   if(!stop)set("Finished. "+ok+" uploaded"+(fail?", "+fail+" failed – choose the folder again to retry":"")+(missing.length?", "+missing.length+" not found":"")+".");
+  await mfLoad();await refresh();
+});
+$("#mfin2").addEventListener("change",async e=>{
+  const picked=[...e.target.files];if(!picked.length||!MF)return;
+  const set=t=>$("#mfst").textContent=t;$("#mfst").className="st";
+  const base=p=>norm(String(p).split(/[\\/]/).pop());
+  const want=new Map();MF.items.filter(x=>!x.have).forEach(x=>want.set(base(x.rel)+"|"+x.size,x));
+  const bySize=new Map();MF.items.filter(x=>!x.have).forEach(x=>bySize.set(x.size,bySize.has(x.size)?null:x));
+  const pick=(nm,sz)=>want.get(base(nm)+"|"+sz)||(/\.pdf$/i.test(nm)&&bySize.get(sz))||null;
+  const found=[];const seen=new Set();
+  try{
+    for(const f of picked){
+      if(/\.zip$/i.test(f.name)&&!want.has(base(f.name)+"|"+f.size)){set("Opening "+f.name+"…");const z=await JSZip.loadAsync(f);
+        z.forEach((p,ent)=>{if(ent.dir)return;const sz=ent._data&&ent._data.uncompressedSize;const x=pick(p,sz);if(x&&!seen.has(x.aid)){seen.add(x.aid);found.push({x,get:()=>ent.async("blob")})}})}
+      else{const x=pick(f.name,f.size);if(x&&!seen.has(x.aid)){seen.add(x.aid);found.push({x,get:async()=>f})}}}
+  }catch(er){set("Couldn't open a zip: "+er.message);$("#mfst").className="st err";return}
+  const missing=[...want.values()].filter(x=>!seen.has(x.aid));
+  if(!found.length){set("None of the waiting files are in what you picked.");$("#mfst").className="st err";return}
+  let ok=0,fail=0;
+  for(let i=0;i<found.length;i++){const {x,get}=found[i];$("#mfbar").style.width=(100*(i+1)/found.length)+"%";set("Uploading "+(i+1)+" of "+found.length+": "+x.name);
+    try{const b=await get();await j("/api/import/file/"+x.aid+"?name="+encodeURIComponent(x.name),{method:"PUT",body:b});ok++}
+    catch(er){if(er.code==="storage_full"){mlog("Cloud storage is full – stopped.");set("Stopped: cloud storage is full.");$("#mfst").className="st err";break}fail++;mlog("Failed: "+x.name+" ("+er.message+")")}}
+  if(missing.length)mlog(missing.length+" listed file(s) weren't in what you picked, e.g. "+missing.slice(0,3).map(x=>x.name).join("; "));
+  set("Finished. "+ok+" uploaded"+(fail?", "+fail+" failed – choose the same files again to retry":"")+(missing.length?", "+missing.length+" not found":"")+".");
   await mfLoad();await refresh();
 });
 $("#f").addEventListener("change",async e=>{

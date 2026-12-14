@@ -782,6 +782,11 @@ button.fx-card:hover{box-shadow:var(--card-sh),0 0 0 1px var(--line)}
 .tb{border:0}
 .sbox{border-radius:var(--r-md);overflow:hidden}
 .fg{border-radius:var(--r-md)}
+
+.smp{padding:6px 18px 16px;font-size:14px;line-height:1.5}
+.smp h3{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin:14px 0 4px}
+.smp ul{margin:0;padding-left:20px}.smp li{margin:2px 0}
+.smp p{margin:14px 0 0}
 </style>
 
 <header class="band">
@@ -1624,6 +1629,15 @@ function viewSurvey(){const sv=sett().survey||{};const all=svItems();
   const cnt=k=>all.filter(i=>i.status===k).length;
   h+='<div class="tb" style="margin-bottom:16px">'+[["Surveys",all.length],["Complete",cnt("Complete")],["Provisional / draft",cnt("Provisional")+cnt("Draft")],["Needed",cnt("Needed")],["Scheduled",cnt("Scheduled")]].map(([k,v])=>'<div><div class="k">'+k+'</div><div class="v mono">'+v+'</div></div>').join("")+'</div>';
   if(sv.made)h+='<p class="hint" style="margin:-6px 0 12px">Register built from the project folder on '+esc(sv.made)+(sv.note?" · "+esc(sv.note):"")+'</p>';
+  {const smp=(sett().library||[]).find(f=>/SU-PLN-0001/i.test(f.name||""));const k="survey|smp";
+   h+='<div class="docs" style="margin-bottom:14px"><details class="grp" data-grp="'+k+'"'+(grpOpen(k,false)?" open":"")+'><summary class="gh"><span class="gt">What the Survey Management Plan needs<span class="gm">John Holland CS1135-WT-BES-SU-PLN-0001 Rev 0 · check every survey record against this</span></span><span class="gx" aria-hidden="true"></span></summary><div class="smp">'+
+   '<h3>Survey records</h3><ul><li>Every survey record is a PDF signed by the surveyor who did it (electronic signature is fine).</li><li>Conformance and as-built reports show the design value, the actual value and the tolerance for position and level.</li><li>One report for each lot or item that has a design level, position or tolerance.</li></ul>'+
+   '<h3>Hold points</h3><ul><li>Survey hold points are listed in the ITPs, with what must be submitted and who submits it.</li><li>Only the qualified surveyor responsible for the work can sign the hold point release.</li><li>Survey technicians can\'t do product conformity surveys for permanent works or building and structure work.</li></ul>'+
+   '<h3>Set-outs</h3><ul><li>Critical set-outs (footings, hold-down bolts, walls, penetrations, pre-cast) are checked against the design model and a report is kept.</li><li>Pipe set-outs mark every change of direction, grade or size, every pit and fitting, and at least every 10 m.</li></ul>'+
+   '<h3>Buried pipe and services (as-built)</h3><ul><li>Picked up at QL-A (direct measurement) on completion: every bend, grade or size change, pit, fitting and at least every 10 m.</li><li>The utility conformance report goes to the QA manager.</li></ul>'+
+   '<h3>Accuracy and equipment</h3><ul><li>Horizontal: 1H = 5 mm, 2H = 12 mm. Vertical: 3V = 3 mm, 4V = 6 mm, 5V = 20 mm.</li><li>Total stations are calibrated by an accredited agent every 12 months, with internal checks every 3 months.</li></ul>'+
+   '<h3>File names</h3><ul><li>Survey jobs are named date, initials, type, discipline, description, e.g. 250317 SA WAE EW SUBGRADE PV01.</li><li>Types: WAE as-built, SSO set-out, SPU pick-up, PPC pre-pour, CHK check, MON monitoring, CTR control.</li></ul>'+
+   (smp?'<p><a class="btn ghost sm" href="'+esc(fUrl(smp))+'" target="_blank" rel="noopener">Open the Survey Management Plan</a></p>':'')+'</div></details></div>'}
   h+='<div class="toolbar">'+searchBoxId("sq","Search equipment tag, area, report or surveyor",S.sq)+'</div>';
   const chips=[["","All",all.length]].concat(SV_ST.map(k=>[k,k,cnt(k)]).filter(x=>x[2])).concat([["mdr","MDR records",all.filter(i=>i.mdr).length]]);
   h+='<div class="chips">'+chips.map(([v,l,n])=>'<button class="chip" data-act="sfil" data-v="'+esc(v)+'" aria-pressed="'+(S.sfil===v)+'">'+esc(l)+' <span class="mono">'+n+'</span></button>').join("")+'</div>';
@@ -1644,15 +1658,15 @@ function viewSurvey(){const sv=sett().survey||{};const all=svItems();
     mdr.sort((x,y)=>SV_AREAS.indexOf(x.area)-SV_AREAS.indexOf(y.area)||SV_TYPES.indexOf(x.type)-SV_TYPES.indexOf(y.type)).map((it,n)=>{const f=(it.files||[]).find(x=>x.current!==false&&x.kind!=="Draft")||{};return '<tr><td class="mono">'+(n+1)+'</td><td>'+esc(it.area)+'</td><td>'+esc(it.item)+'</td><td>'+(f.aid?'<a href="'+esc(fUrl(f))+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>':"—")+'</td><td class="mono">'+esc(f.rev||"")+'</td><td class="mono">'+esc(it.date||"")+'</td></tr>'}).join("")+'</tbody></table></div></details></div>'}
   return h}
 /* ---------- procedures & registers (project library) ---------- */
-const LIB_CATS=["Procedures & methodologies","TRAs & SWMS","QA plans","Registers","Other"];
+const LIB_CATS=["Procedures & methodologies","TRAs & SWMS","QA plans","Registers","Contract specifications","Hunter Water standards","O&M manuals","Manufacturer data reports","Other"];
 function viewLibrary(){
   const L=(sett().library||[]).slice();
-  let h=head("Procedures & registers","Work procedures, methodologies, TRAs, the QA plan and the current site registers. PDFs open here; Excel and Word files download.","");
+  let h=head("Procedures & registers","Procedures, TRAs, QA plans, site registers, contract specs, Hunter Water standards and O&M manuals. PDFs open here; Excel and Word files download.","");
   if(!S.loaded)return h+loadingOr("");
   const q=(S.lq||"").trim().toLowerCase();
   const xs=L.filter(f=>!q||[f.name,f.rev,f.cat,f.note].join(" ").toLowerCase().includes(q));
   h+='<div class="tb" style="margin-bottom:16px"><div><div class="k">Documents</div><div class="v mono">'+L.length+'</div></div><div><div class="k">Procedures</div><div class="v mono">'+L.filter(f=>/Procedures|TRAs|QA plans/.test(f.cat)).length+'</div></div><div><div class="k">Registers</div><div class="v mono">'+L.filter(f=>f.cat==="Registers").length+'</div></div><div><div class="k">Last updated</div><div class="v mono">'+au(L.map(f=>f.at||"").sort().pop())+'</div></div></div>';
-  h+='<div class="toolbar">'+searchBoxId("lq","Search procedures and registers",S.lq||"")+'</div>';
+  h+='<div class="toolbar">'+searchBoxId("lq","Search documents, e.g. STS 600, coating or pump",S.lq||"")+'</div>';
   if(!L.length)h+=emptyState("No documents yet",S.canEdit?"Add a procedure or register below.":"Procedures and registers appear here once they are added.");
   else if(!xs.length)h+=emptyState("Nothing matches","Try part of the name, e.g. pressure or MIV.");
   const ICO=f=>/\.xlsx?$/i.test(f.name)?"XLS":/\.docx?$/i.test(f.name)?"DOC":/\.csv$/i.test(f.name)?"CSV":/\.png|\.jpe?g/i.test(f.name)?"IMG":"PDF";

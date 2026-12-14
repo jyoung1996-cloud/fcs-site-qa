@@ -267,7 +267,7 @@ async function handle(req, res) {
     const m = (r.rows[0] && r.rows[0].value) || { items: [] };
     const have = new Set((await pool.query("SELECT aid FROM files")).rows.map(x => x.aid));
     const items = (m.items || []).map(x => Object.assign({}, x, { have: have.has(x.aid) }));
-    return send(res, 200, { root: m.root || "", made: m.made || "", items, usage: await usedBytes(), quota: QUOTA });
+    return send(res, 200, { root: m.root || "", made: m.made || "", mode: m.mode || "", hint: m.hint || "", items, usage: await usedBytes(), quota: QUOTA });
   }
   if (p === "/api/import/have") { const r = await pool.query("SELECT aid FROM files"); const d = await pool.query("SELECT col, count(*)::int AS n FROM docs WHERE NOT deleted GROUP BY col"); return send(res, 200, { files: r.rows.map(x => x.aid), docs: d.rows, usage: await usedBytes(), quota: QUOTA }); }
   if (p === "/api/import/docs" && req.method === "POST") {
