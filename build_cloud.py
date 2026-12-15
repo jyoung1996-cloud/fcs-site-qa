@@ -27,3 +27,16 @@ os.makedirs(os.path.join(HERE, "public"), exist_ok=True)
 open(os.path.join(HERE, "public", "index.html"), "w", encoding="utf-8").write(doc)
 shutil.copy(os.path.join(APP, "logo.png"), os.path.join(HERE, "public", "logo.png"))
 print("built public/index.html", len(doc), "bytes")
+
+# 3D Model page: added on top of the built page. Code lives in model3d/.
+import subprocess, sys
+_out = os.path.join(HERE, "public", "index.html")
+_tmp = _out + ".plain"
+os.replace(_out, _tmp)
+try:
+    subprocess.run([sys.executable, os.path.join(HERE, "model3d", "patch.py"), _tmp, _out], check=True)
+    os.remove(_tmp)
+except Exception as e:
+    os.replace(_tmp, _out)  # keep the plain page if the 3D patch does not fit
+    print("WARNING: 3D Model page NOT added:", e)
+
