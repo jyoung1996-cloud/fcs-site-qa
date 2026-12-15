@@ -831,6 +831,99 @@ button.fx-card:hover{box-shadow:var(--card-sh),0 0 0 1px var(--line)}
 .mkv span{color:var(--ink-3)}.mkv b{font-weight:600}
 .mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .mcard .alist{margin:0 0 8px}
+/* ---------- model 3D ---------- */
+.m3{display:flex;flex-direction:column;gap:8px;font-family:var(--f-body,Arial,Helvetica,sans-serif)}
+.m3-bar{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:center}
+.m3-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.m3-b{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:0 12px;min-height:40px;font:600 13px/1 Arial,Helvetica,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.m3-b:hover{background:var(--label)}
+.m3-b[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.m3-b[data-only="narrow"]{display:none}
+.m3-sel{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 Arial,Helvetica,sans-serif;color:var(--ink-2)}
+.m3-sel select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink);font:600 13px/1 Arial,Helvetica,sans-serif;padding:0 8px;max-width:170px}
+.m3-up{position:relative;cursor:pointer}.m3-up input{position:absolute;opacity:0;width:1px;height:1px}
+.m3-up:focus-within,.m3-b:focus-visible,.m3 button:focus-visible,.m3 select:focus-visible,.m3 input:focus-visible,.m3-canvas:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.m3-body{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:8px;height:calc(100vh - 330px);min-height:440px}
+.m3-tree,.m3-props{background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.m3-props{padding:14px;overflow:auto;position:relative;display:block}
+.m3-stage{position:relative;border-radius:10px;overflow:hidden;background:#6b6d68;min-width:0;min-height:0}
+.m3-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px}
+.m3-th{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.m3-search{position:relative;flex:1;min-width:0}
+.m3-search input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink);padding:0 10px;font:14px Arial,Helvetica,sans-serif}
+.m3-res{position:absolute;z-index:6;left:0;right:0;top:44px;background:var(--sheet);border:1px solid var(--ink);border-radius:8px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.m3-res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line-2,var(--line));background:none;color:var(--ink);padding:8px 10px;cursor:pointer;font:13px/1.3 Arial,Helvetica,sans-serif;min-height:44px}
+.m3-res button:hover{background:var(--label)}.m3-res b{display:block}.m3-res span{color:var(--ink-2);font-size:12px}.m3-res p{margin:0;padding:10px;font-size:13px;color:var(--ink-2)}
+.m3-tl{overflow:auto;flex:1;padding:4px 0 10px}
+.m3-tl summary{display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 8px;font:700 13px/1.2 Arial,Helvetica,sans-serif;color:var(--ink);list-style:none;min-height:36px}
+.m3-tl summary::-webkit-details-marker{display:none}
+.m3-tl summary::before{content:"▸";color:var(--ink-3);font-size:11px;width:10px;flex:none}
+.m3-tl details[open]>summary::before{content:"▾"}
+.m3-tl summary:hover{background:var(--label)}
+.m3-sn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m3-ct{font:600 11px Arial,Helvetica,sans-serif;color:var(--ink-3)}
+.m3-pick{border:1px solid var(--line);background:var(--sheet);color:var(--ink-2);border-radius:6px;font:600 11px Arial,Helvetica,sans-serif;padding:4px 7px;cursor:pointer}
+.m3-gp>summary{padding-left:20px;font-weight:600;font-size:12.5px;color:var(--ink-2)}
+.m3-row{display:flex;align-items:stretch;padding-left:30px}
+.m3-row.on{background:#2f7fff;}.m3-row.on .m3-it,.m3-row.on .m3-it .s{color:#fff}
+.m3-row.off .m3-it{opacity:.45;text-decoration:line-through}
+.m3-it{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border:0;background:none;color:var(--ink);text-align:left;padding:5px 4px;cursor:pointer;font:13px/1.25 Arial,Helvetica,sans-serif;min-height:30px}
+.m3-it .t{font-weight:700;white-space:nowrap}.m3-it .s{color:var(--ink-2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m3-eye{border:0;background:none;color:var(--ink-3);padding:0 9px;cursor:pointer;opacity:.5}.m3-eye:hover,.m3-eye[aria-pressed="true"]{opacity:1;color:var(--red)}
+.m3-d{width:9px;height:9px;border-radius:50%;flex:none;background:#8c9097;display:inline-block}
+.m3-d.c-done{background:#1f9d55}.m3-d.c-prog{background:#e6a100;border-radius:50% 50% 0 0}.m3-d.c-open,.m3-d.c-bad{background:#d9302c;border-radius:2px}.m3-d.c-none{background:#8c9097}.m3-d.c-na{background:transparent;border:1px solid var(--line)}
+.m3-x{border:0;background:none;color:var(--ink-2);cursor:pointer;padding:8px;border-radius:8px}
+.m3-th .m3-x{display:none}
+.m3-props .m3-x{position:absolute;top:6px;right:6px}
+.m3-ey{font:600 12px/1.3 Arial,Helvetica,sans-serif;color:var(--ink-3);margin-right:30px}
+.m3-props h2{margin:2px 30px 4px 0;font:700 20px/1.15 Arial,Helvetica,sans-serif;color:var(--ink);word-break:break-word}
+.m3-p{margin:0 0 10px;color:var(--ink-2);font:14px/1.4 Arial,Helvetica,sans-serif}.m3-sm{font-size:12.5px;margin-top:10px}
+.m3-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:13.5px/1.35 Arial,Helvetica,sans-serif;margin:0 0 12px}
+.m3-kv span{color:var(--ink-3)}.m3-kv b{font-weight:600;color:var(--ink);word-break:break-word}
+.m3-h{font:700 11px/1 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-2);margin:12px 0 6px}
+.m3-itr{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:8px;margin:0 0 6px;cursor:pointer;font:13px/1.35 Arial,Helvetica,sans-serif}
+.m3-itr:hover{background:var(--label)}.m3-itr .m3-d{margin-top:4px}.m3-itr em{font-style:normal;color:var(--ink-2);font-size:12px}
+.m3-more{font:12.5px Arial,Helvetica,sans-serif;color:var(--ink-2);margin:0}
+.m3-act{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.m3-list{display:flex;flex-wrap:wrap;gap:4px}.m3-list button{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:6px;padding:4px 7px;font:600 12px Arial,Helvetica,sans-serif;cursor:pointer}.m3-list span{font-size:12px;color:var(--ink-2);align-self:center}
+.m3-load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(30,32,36,.86);color:#fff;font:14px/1.4 Arial,Helvetica,sans-serif}
+.m3-load[hidden]{display:none}.m3-load b{font-size:17px}.m3-load span{max-width:420px;color:#d6d8dc}
+.m3-tip{position:absolute;z-index:4;pointer-events:none;background:rgba(20,22,26,.9);color:#fff;font:600 12px/1.3 Arial,Helvetica,sans-serif;padding:4px 8px;border-radius:6px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m3-meas{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-140%);background:#ffe600;color:#111;font:700 13px/1 Arial,Helvetica,sans-serif;padding:4px 7px;border-radius:5px}
+.m3-note{position:absolute;z-index:4;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,22,26,.86);color:#fff;font:600 13px/1.3 Arial,Helvetica,sans-serif;padding:7px 12px;border-radius:8px;max-width:86%;text-align:center}
+.m3-compass{position:absolute;z-index:3;right:10px;top:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.m3-compass canvas{width:92px;height:92px;display:block}
+.m3-cbtn{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:150px}
+.m3-cbtn button,.m3-zoom button,.m3-joy button{border:0;background:rgba(20,22,26,.62);color:#fff;font:700 11px/1 Arial,Helvetica,sans-serif;border-radius:5px;padding:6px 7px;cursor:pointer;min-height:28px}
+.m3-cbtn button:hover,.m3-zoom button:hover{background:rgba(20,22,26,.9)}
+.m3-zoom{position:absolute;z-index:3;right:10px;bottom:10px;display:flex;flex-direction:column;gap:4px}
+.m3-zoom button{width:40px;height:40px;font-size:20px}
+.m3-joy{position:absolute;z-index:3;left:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none}
+.m3-joy[hidden]{display:none}.m3-joy div{display:flex;gap:44px}.m3-joy button{width:46px;height:46px;font-size:16px}
+.m3-leg{position:absolute;z-index:3;left:10px;top:10px;max-width:calc(100% - 190px);display:flex;flex-wrap:wrap;gap:4px 12px;background:rgba(20,22,26,.72);color:#fff;font:600 12px/1.3 Arial,Helvetica,sans-serif;padding:7px 10px;border-radius:8px}
+.m3-leg[hidden]{display:none}.m3-leg span{display:inline-flex;align-items:center;gap:6px}.m3-leg i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.m3-sec{position:absolute;z-index:4;left:10px;bottom:10px;width:min(330px,calc(100% - 70px));background:rgba(20,22,26,.86);color:#fff;border-radius:10px;padding:8px 10px;font:12px/1.3 Arial,Helvetica,sans-serif}
+.m3-sec[hidden]{display:none}
+.m3-sech{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}.m3-sech span{display:flex;gap:4px}
+.m3-sech button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:6px;padding:4px 7px;font:600 11px Arial,Helvetica,sans-serif;cursor:pointer}
+.m3-secrow{display:grid;grid-template-columns:62px 1fr 1fr;gap:6px;align-items:center}.m3-secrow input{width:100%;min-width:0}
+.m3.m3-full{position:fixed;inset:0;z-index:30;background:var(--ground);padding:8px}
+.m3.m3-full .m3-body{height:auto;flex:1;min-height:0}
+html.m3-lock{overflow:hidden}
+@media (pointer:coarse){.m3-pick{min-height:40px;padding:4px 10px}.m3-it,.m3-tl summary{min-height:40px}.m3-eye,.m3-x{min-width:40px;min-height:40px}.m3-sech button{min-height:40px}.m3-secrow input{height:40px}.m3-list button{min-height:36px}}
+@media (max-width:999px){
+  .m3-b[data-only="narrow"]{display:inline-flex}
+  .m3-body{grid-template-columns:minmax(0,1fr);height:68vh;min-height:380px;position:relative}
+  .m3-tree{display:none;position:absolute;z-index:8;left:0;top:0;bottom:0;width:min(320px,88%);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .m3-tree-open .m3-tree{display:flex}.m3-th .m3-x{display:block}
+  .m3-props{display:none;position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:52%;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+  .m3-props-open .m3-props{display:block}
+  .m3-compass canvas{width:70px;height:70px}
+  .m3-leg{max-width:calc(100% - 100px);font-size:11px}
+  .m3-sel span{display:none}.m3-sel select{max-width:130px}
+  .m3-b{padding:0 9px;min-height:40px;font-size:12.5px}.m3-sel select{min-height:40px}.m3-bar{gap:5px}.m3-g{gap:5px}
+  .m3-cbtn{display:flex;max-width:128px}.m3-cbtn button{min-height:40px;min-width:40px}
+}
 </style>
 
 <header class="band">
@@ -2071,7 +2164,9 @@ document.addEventListener("click",async e=>{
   if(a==="nav"){if(S.view!==b.dataset.v)S.openGrp={};S.view=b.dataset.v;S.q="";S.setDraft=null;render();window.scrollTo(0,0);return}
   if(a==="goto"){if(S.view!==b.dataset.v)S.openGrp={};S.view=b.dataset.v;S.q="";if(b.dataset.f)S.fil.itr=b.dataset.f;render();window.scrollTo(0,0);return}
   if(a==="gopack"){const ok=S.draft?await flush():true;if(S.draft&&!ok&&!S.closeArmed){toast("Not saved yet. Check your signal.",true);return}closeDrawer();S.view="pack";S.packSlug=b.dataset.v;S.pq="";render();window.scrollTo(0,0);return}
-  if(a==="mview"){S.mv=b.dataset.v;S.mpin="";if(S.view!=="model"){S.view="model";S.openGrp={}}render();return}
+  if(a==="mtab"){S.mtab=b.dataset.v;render();return}
+  if(a==="m3go"){S.view="model";S.mtab="3d";S.openGrp={};render();m3Goto(b.dataset.v);window.scrollTo(0,0);return}
+  if(a==="mview"){S.mtab="pics";S.mv=b.dataset.v;S.mpin="";if(S.view!=="model"){S.view="model";S.openGrp={}}render();return}
   if(a==="mpin"){S.mpin=b.dataset.v&&b.dataset.v!==S.mpin?b.dataset.v:"";render();if(S.mpin&&innerWidth<1000){const c=document.querySelector(".mcard");if(c)c.scrollIntoView({block:"nearest"})}return}
   if(a==="mlay"){S.mlay=S.mlay||{};S.mlay[b.dataset.v]=!S.mlay[b.dataset.v];render();return}
   if(a==="mzoom"){const st=document.getElementById("mstage");if(!st)return;S.mz=S.mz||{};if(b.dataset.v==="0"){delete S.mz[st.dataset.mv];const c=document.getElementById("mcan");if(c){c.style.transform="none";c.style.setProperty("--is","1")}mInit();return}const r=st.getBoundingClientRect();mZoomAt(st,b.dataset.v==="in"?1.5:1/1.5,r.left+r.width/2,r.top+r.height/2);return}
@@ -2203,10 +2298,425 @@ function mPinInfo(M,p){
   if(/^TP-/.test(p.id)){const t=mTp(p.id);const r=t?tpRes(t):["open","Not tested"];return {k:"tp",t:p.id,s:t?t.desc:"",st:{cls:r[0]==="done"?"done":r[0]==="bad"?"bad":"open"},tp:t}}
   const it=mItem(M,p.id);const rs=mItrs(it);return {k:"eq",t:it?it.tag:p.id,s:it?it.name:"",st:mStat(rs),it,rs}}
 function mPins(M,v){const lay=S.mlay||{};return (v.pins||[]).filter(p=>{const k=/^area-/.test(p.id)?"area":/^TP-/.test(p.id)?"tp":"eq";return !lay[k]})}
+/* ---------- model 3D (Navisworks-style viewer; Stage A geometry from drawings, IFC-ready) ----------
+   Data: settings.model3d = {dated, link:<aid of model3d.json>, files:{<areaKey>:{aid,name,size}}}.
+   model3d.json maps mesh name -> item (tag / line no. / test pack / area), so the geometry can be swapped
+   (e.g. IFC converted to GLB) without touching the QA links.  Uses app helpers: S, sett, esc, icon, toast, blobUrl,
+   inCloud, mItrs, mStat, itrState, tpItems, tpRes, mdl, assets, putSettings, render. */
+const M3={st:"idle",root:null,items:{},mesh:{},byId:{},sel:new Set(),hid:new Set(),mode:"normal",walk:false,measure:null,sec:null,shell:false,grid:true,cache:{}};
+const M3_THREE="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+const M3_STC={done:0x1f9d55,prog:0xe6a100,open:0xd9302c,bad:0xd9302c,none:0x8c9097,na:0x5f6368};
+const M3_BG=0x6b6d68;
+function m3cfg(){const c=sett().model3d;return c&&c.link&&c.files?c:null}
+function m3el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function m3script(src){return new Promise((ok,no)=>{if(window.THREE)return ok();const s=document.createElement("script");s.src=src;s.onload=()=>ok();s.onerror=()=>no(new Error("Could not load the 3D library. Check your signal and try again."));document.head.appendChild(s)})}
+
+/* --- QA links --- */
+function m3LineSet(t){/* line numbers a test pack names (ex) and the ones only implied by a "nnnn to nnnn" range (rg) */
+  const k="ls:"+t.tp+"|"+t.lines;if(M3.cache[k])return M3.cache[k];const L=String(t.lines||""),ex=new Set(),rg=new Set();let m;
+  const re=/(?:^|[-\s,;(])(\d{4})(?:\s*(?:\.\.|to)\s*(\d{4}))?(?=$|[\s,;)])/g;
+  while((m=re.exec(L))){ex.add(m[1]);if(m[2]){ex.add(m[2]);const a=+m[1],b=+m[2];if(b>a&&b-a<200)for(let i=a+1;i<b;i++)rg.add(String(i))}}
+  return M3.cache[k]={ex,rg}}
+function m3TpsOf(it){/* every test pack for a pipe/valve: named in the register first, then the link file, then a range */
+  if(!it||(it.k!=="pipe"&&it.k!=="valve"))return [];const k="tps:"+it._n;if(M3.cache[k])return M3.cache[k];const all=tpItems(),ln=it.ln==null?"":String(it.ln);
+  let r=ln?all.filter(t=>m3LineSet(t).ex.has(ln)):[];
+  if(!r.length&&it.tp){const t=all.find(t=>t.tp===it.tp);if(t)r=[Object.assign({},t,{_link:1})]}
+  if(!r.length&&ln)r=all.filter(t=>m3LineSet(t).rg.has(ln)).slice(0,1);
+  return M3.cache[k]=r}
+function m3TpOf(it){return m3TpsOf(it)[0]||null}
+function m3TagLines(r){const k="tl:"+r.id+"|"+r.tag;if(M3.cache[k])return M3.cache[k];const s=new Set();let m;const re=/(?:^|[^0-9])(\d{4})(?:\s*(?:\.\.|to)\s*(\d{4}))?(?![0-9])/g;
+  while((m=re.exec(String(r.tag||"")))){s.add(m[1]);if(m[2]){const a=+m[1],b=+m[2];if(b>a&&b-a<200)for(let i=a;i<=b;i++)s.add(String(i))}}return M3.cache[k]=s}
+function m3Clean(it,n){if(!it||typeof it!=="object")it={k:"struct",name:n};it._n=n;
+  if(it.ln!=null){it.ln=String(it.ln);if(!/^\d{1,6}$/.test(it.ln))delete it.ln}
+  if(it.q!=null&&!Array.isArray(it.q))it.q=[String(it.q)];
+  if(!Object.prototype.hasOwnProperty.call(M3_CONF,it.conf))delete it.conf;return it}
+function m3Hex(s){const m=/^#?([0-9a-f]{6})$/i.exec(String(s&&s.col||""));return m?parseInt(m[1],16):0x9aa0a6}
+function m3TpsOfEq(it){const q=(it.q||[it.tag]).map(mNorm).filter(t=>t.length>=5);return q.length?tpItems().filter(t=>q.some(x=>mNorm(t.desc+" "+t.lines).includes(x))):[]}
+function m3Welds(it){if(!it||!it.ln)return [];const re=new RegExp("(^|[^0-9])"+it.ln+"([^0-9]|$)");
+  return S.itrs.filter(r=>(r.tpl==="M1.T092"||r.tpl==="M1.T091")&&re.test(String(r.tag||"")))}
+function m3Itrs(it){if(!it)return [];
+  if(it.k==="eq"||it.k==="valve"){const M=mdl();const live=M&&M.items&&M.items[it.id];return mItrs(live||it)}
+  if(it.k==="pipe"){const w=m3Welds(it);const seen=new Set(w.map(r=>r.id));const keys=[it.ln?"PE1-"+it.ln:"",it.iso&&it.ln?it.iso+"-"+it.ln:""].filter(Boolean).map(mNorm);
+    const t=m3TpOf(it);const tk=t?mNorm(t.tp):"";
+    const o=S.itrs.filter(r=>{if(seen.has(r.id))return false;const x=mNorm([r.tag,r.title,r.no].join(" "));return keys.some(k=>x.includes(k))||(tk&&x.includes(tk))||(it.ln&&r.tpl!=="M1.T092"&&r.tpl!=="M1.T091"&&/PE1|^\s*\d{4}\b/.test(String(r.tag||""))&&m3TagLines(r).has(String(it.ln)))});
+    return w.concat(o)}
+  return []}
+function m3Stat(it){const k="st:"+it._n;if(M3.cache[k])return M3.cache[k];const rs=m3Itrs(it);const st=mStat(rs);st.rs=rs;return M3.cache[k]=st}
+function m3WeldStat(it){if(it.k!=="pipe")return "na";const w=m3Welds(it);if(!w.length)return "none";const d=w.filter(r=>{const s=itrState(r).s;return s==="Closed"||s==="FCS complete"}).length;return d===w.length?"done":d?"prog":"open"}
+function m3TpCol(tp){let h=0;for(let i=0;i<tp.length;i++)h=(h*31+tp.charCodeAt(i))>>>0;const c=new THREE.Color();c.setHSL((h%360)/360,0.72,0.5);return c.getHex()}
+function m3ItemColor(it){const m=M3.mode;
+  if(m==="itr"){if(it.k==="struct")return M3_STC.na;return M3_STC[m3Stat(it).cls]}
+  if(m==="tp"||m==="tpres"){if(it.k==="struct")return M3_STC.na;let t=m3TpOf(it);if(!t&&it.k==="eq"){const ts=m3TpsOfEq(it);t=ts[0]||null}
+    if(!t)return M3_STC.na;if(m==="tp")return m3TpCol(t.tp);const r=tpRes(t)[0];return r==="done"?M3_STC.done:r==="bad"?M3_STC.bad:M3_STC.prog}
+  if(m==="weld"){return M3_STC[m3WeldStat(it)]}
+  if(m==="svc"){if(it.k!=="pipe")return M3_STC.na;return m3Hex((M3.link.services||{})[it.svc])}
+  return null}
+
+/* --- GLB (uncompressed glTF 2.0 binary) --- */
+function m3ParseGlb(buf){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error("Not a GLB file");
+  let off=12,json=null,bin=null;while(off<buf.byteLength){const len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);off+=8;
+    if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off,len)));else if(type===0x004E4942)bin=buf.slice(off,off+len);off+=len}
+  if(!json||!bin)throw new Error("GLB file is missing its data");
+  const need=(json.extensionsRequired||[]).filter(x=>x!=="KHR_mesh_quantization"&&x!=="KHR_materials_unlit");if(need.length)throw new Error("This GLB uses "+need.join(", ")+". Export it without compression.");
+  const T={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},N={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+  const acc=i=>{const a=json.accessors[i],v=json.bufferViews[a.bufferView],C=T[a.componentType],n=N[a.type],o=(v.byteOffset||0)+(a.byteOffset||0);
+    const stride=v.byteStride||0,sz=C.BYTES_PER_ELEMENT*n;let arr;
+    if(stride&&stride!==sz){arr=new C(a.count*n);const d=new DataView(bin);const rd={5120:"getInt8",5121:"getUint8",5122:"getInt16",5123:"getUint16",5125:"getUint32",5126:"getFloat32"}[a.componentType];
+      for(let k=0;k<a.count;k++)for(let c=0;c<n;c++)arr[k*n+c]=d[rd](o+k*stride+c*C.BYTES_PER_ELEMENT,true)}
+    else arr=new C(bin.slice(o,o+a.count*sz));
+    return {arr,n,norm:!!a.normalized}};
+  const mats=(json.materials||[]).map(m=>{const p=m.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1];return {col:new THREE.Color(c[0],c[1],c[2]),a:m.alphaMode==="BLEND"?c[3]:1,ds:!!m.doubleSided}});
+  const geo=(json.meshes||[]).map(m=>m.primitives.map(p=>{const g=new THREE.BufferGeometry();const A=p.attributes;
+    const P=acc(A.POSITION);g.setAttribute("position",new THREE.BufferAttribute(P.arr,3,P.norm));
+    if(A.NORMAL!=null){const X=acc(A.NORMAL);g.setAttribute("normal",new THREE.BufferAttribute(X.arr,3,X.norm))}
+    if(A.COLOR_0!=null){const X=acc(A.COLOR_0);g.setAttribute("color",new THREE.BufferAttribute(X.arr,X.n,X.norm))}
+    if(p.indices!=null)g.setIndex(new THREE.BufferAttribute(acc(p.indices).arr,1));
+    if(A.NORMAL==null)g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox();
+    return {g,mat:p.material!=null?mats[p.material]:{col:new THREE.Color(0.7,0.7,0.7),a:1,ds:false},vc:A.COLOR_0!=null}}));
+  const out=new THREE.Group();const mk=i=>{const n=json.nodes[i];const o=new THREE.Group();o.name=n.name||"";
+    if(n.matrix)o.applyMatrix4(new THREE.Matrix4().fromArray(n.matrix));else{if(n.translation)o.position.fromArray(n.translation);if(n.rotation)o.quaternion.fromArray(n.rotation);if(n.scale)o.scale.fromArray(n.scale)}
+    if(n.mesh!=null)o.userData.prims=geo[n.mesh];(n.children||[]).forEach(c=>o.add(mk(c)));return o};
+  ((json.scenes||[{}])[json.scene||0].nodes||[]).forEach(i=>out.add(mk(i)));return out}
+
+/* --- scene --- */
+function m3Mat(key,make){return M3.mats[key]||(M3.mats[key]=make())}
+function m3BaseMat(p){if(p.a<1)return m3Mat("a"+p.a+p.ds+p.vc+p.col.getHexString(),()=>new THREE.MeshLambertMaterial({vertexColors:p.vc,color:p.vc?0xffffff:p.col,transparent:true,opacity:p.a,side:THREE.DoubleSide,depthWrite:false}));
+  if(p.vc)return m3Mat("vc"+p.ds,()=>new THREE.MeshLambertMaterial({vertexColors:true,side:p.ds?THREE.DoubleSide:THREE.FrontSide}));
+  return m3Mat("c"+p.col.getHexString()+p.ds,()=>new THREE.MeshLambertMaterial({color:p.col,side:p.ds?THREE.DoubleSide:THREE.FrontSide}))}
+function m3FlatMat(hex){return m3Mat("f"+hex,()=>new THREE.MeshLambertMaterial({color:hex,side:THREE.DoubleSide}))}
+function m3AutoItem(name){/* meshes not in the link file (e.g. an IFC export): link by any known tag or line no. found in the name */
+  const up=mNorm(name);for(const id in M3.byId){const it=M3.byId[id];const t=mNorm(it.tag);if(t.length>=5&&up.includes(t))return Object.assign({},it,{_auto:1})}
+  const m=String(name).match(/(\d{5})-(\d{4})/)||String(name).match(/PE1-(\d{4})/);if(m){const ln=m[2]||m[1];return {k:"pipe",id:name,tag:name,name:"Pipe",ln,iso:m[2]?m[1]:"",line:name,area:"",_auto:1}}
+  return {k:"struct",id:name,tag:"",name:name||"Unnamed part",area:"",grp:"Other"}}
+function m3AddGlb(group,fileKey){const add=[];group.traverse(o=>{if(o.userData.prims)add.push(o)});
+  group.updateMatrixWorld(true);
+  add.forEach(o=>{let it=M3.link.items[o.name]||(M3.link.alias&&M3.link.items[M3.link.alias[o.name]]);if(!it){it=m3AutoItem(o.name);it.f=fileKey;M3.link.items[o.name]=it}
+    it._n=o.name;if(!it.f)it.f=fileKey;const ms=[];
+    o.userData.prims.forEach(p=>{const m=new THREE.Mesh(p.g,m3BaseMat(p));m.userData.base=m.material;m.userData.n=o.name;o.add(m);ms.push(m)});
+    M3.mesh[o.name]=ms;M3.items[o.name]=it;if(it.id&&!M3.byId[it.id])M3.byId[it.id]=it;
+    if(it.shell&&!M3.shell)ms.forEach(m=>m.visible=false)});
+  M3.scene.add(group);m3Bounds();M3.need=true}
+function m3Bounds(){const b=new THREE.Box3();let any=false;for(const n in M3.mesh){if(M3.items[n].shell)continue;M3.mesh[n].forEach(m=>{b.expandByObject(m);any=true})}if(any)M3.box=b}
+function m3ItemBox(names){const b=new THREE.Box3();names.forEach(n=>(M3.mesh[n]||[]).forEach(m=>b.expandByObject(m)));return b}
+function m3Visible(n){const it=M3.items[n];if(!it)return false;if(M3.hid.has(n))return false;if(it.shell&&!M3.shell)return false;if(it.id==="gridlines"&&!M3.grid)return false;return true}
+function m3Paint(){for(const n in M3.mesh){const it=M3.items[n],vis=m3Visible(n),sel=M3.sel.has(n);let mat=null;
+    if(sel)mat=m3Mat("sel",()=>new THREE.MeshLambertMaterial({color:0x2f7fff,emissive:0x0b2a66,side:THREE.DoubleSide}));
+    else if(M3.mode!=="normal"&&!it.shell&&it.id!=="gridlines"){const c=m3ItemColor(it);if(c!=null)mat=m3FlatMat(c)}
+    M3.mesh[n].forEach(m=>{m.visible=vis;m.material=mat||m.userData.base})}
+  M3.need=true}
+function m3Init(){const R=M3.root,st=R.querySelector(".m3-stage");
+  const r=M3.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.setClearColor(M3_BG);r.localClippingEnabled=true;
+  M3.canvas=r.domElement;M3.canvas.className="m3-canvas";M3.canvas.setAttribute("aria-label","3D model. Drag to orbit, right-drag or two fingers to pan, wheel or pinch to zoom, tap an item to select it.");M3.canvas.tabIndex=0;st.insertBefore(M3.canvas,st.firstChild);
+  M3.scene=new THREE.Scene();M3.cam=new THREE.PerspectiveCamera(27,2,0.3,2000);M3.scene.add(M3.cam);
+  M3.scene.add(new THREE.HemisphereLight(0xffffff,0x555555,0.72));const hl=new THREE.DirectionalLight(0xffffff,0.55);hl.position.set(0.4,0.8,1);M3.cam.add(hl);
+  M3.mats={};M3.tgt=new THREE.Vector3(52,4.5,20);M3.hfov=50;M3.ray=new THREE.Raycaster();
+  M3.cam.position.set(120,70,90);M3.cam.lookAt(M3.tgt);
+  new ResizeObserver(()=>m3Resize()).observe(st);m3Resize();m3Controls();
+  M3.canvas.addEventListener("webglcontextrestored",()=>{M3.need=true});document.addEventListener("visibilitychange",()=>{if(!document.hidden)M3.need=true});
+  window.addEventListener("blur",()=>{M3.keys={};M3.joy={x:0,y:0}});
+  const loop=()=>{requestAnimationFrame(loop);if(!M3.root.isConnected){if(M3.root.classList.contains("m3-full")){M3.root.classList.remove("m3-full");document.documentElement.classList.remove("m3-lock")}return}m3Walk();if(M3.anim)m3AnimStep();if(M3.need){M3.need=false;M3.renderer.render(M3.scene,M3.cam);m3Overlay()}};loop()}
+function m3Resize(){const st=M3.root.querySelector(".m3-stage");const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;M3.renderer.setSize(w,h,false);M3.cam.aspect=w/h;m3Fov();M3.need=true}
+function m3Fov(){/* keep the saved view's frame (hfov at 1389x709) inside the window whatever its shape */
+  const t=Math.tan(M3.hfov*Math.PI/360);const v0=2*Math.atan(t*709/1389),v1=2*Math.atan(t/M3.cam.aspect);M3.cam.fov=Math.max(v0,v1)*180/Math.PI;M3.cam.updateProjectionMatrix()}
+
+/* --- camera moves --- */
+function m3Fly(pos,look,opt){opt=opt||{};const c=M3.cam;M3.anim={t0:performance.now(),d:opt.d==null?600:opt.d,p0:c.position.clone(),p1:pos.clone(),l0:M3.tgt.clone(),l1:look.clone(),u0:c.up.clone(),u1:(opt.up||new THREE.Vector3(0,1,0)).clone(),h0:M3.hfov,h1:opt.hfov||M3.hfov};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)M3.anim.d=0;M3.need=true}
+function m3AnimStep(){const a=M3.anim;let k=a.d?Math.min(1,(performance.now()-a.t0)/a.d):1;const e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  M3.cam.position.lerpVectors(a.p0,a.p1,e);M3.tgt.lerpVectors(a.l0,a.l1,e);M3.cam.up.lerpVectors(a.u0,a.u1,e).normalize();M3.hfov=a.h0+(a.h1-a.h0)*e;m3Fov();M3.cam.lookAt(M3.tgt);M3.need=true;if(k>=1)M3.anim=null}
+function m3View(id){const v=(M3.link.views||[]).find(x=>x.id===id);if(!v)return;M3.view=id;if(M3.walk)m3SetWalk(false);
+  let up=v.up?new THREE.Vector3().fromArray(v.up):null;const P=new THREE.Vector3().fromArray(v.pos),Lk=new THREE.Vector3().fromArray(v.look);
+  if(v.roll&&window.__m3roll){/* check renders only: reproduce the screenshot camera's roll */const d=Lk.clone().sub(P).normalize();up=new THREE.Vector3(0,1,0).applyAxisAngle(d,-v.roll*Math.PI/180)}
+  m3Fly(P,Lk,{hfov:v.hfov||50,up});m3Bar()}
+function m3Home(){if(M3.link.views&&M3.link.views.length)return m3View(M3.link.views[0].id);m3FitBox(M3.box)}
+function m3FitBox(b,keepDir){if(!b||b.isEmpty())return;const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());const rad=Math.max(1.2,s.length()/2);
+  const vf=M3.cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*M3.cam.aspect);const dist=rad/Math.sin(Math.min(vf,hf))*1.15;
+  let dir=M3.cam.position.clone().sub(M3.tgt);if(!keepDir||dir.lengthSq()<1e-6)dir.set(0.55,0.6,0.58);if(M3.walk)m3SetWalk(false);
+  if(dir.y<0.15*dir.length())dir.y=0.35*dir.length();dir.normalize();m3Fly(c.clone().add(dir.multiplyScalar(dist)),c)}
+function m3ZoomSel(){if(M3.sel.size)m3FitBox(m3ItemBox([...M3.sel]),true)}
+
+/* --- controls: orbit / pan / zoom, touch, walk --- */
+function m3Controls(){const el=M3.canvas;const P=new Map();let mode=null,moved=0,last=null,pinch=null,down=null;
+  const orbit=(dx,dy)=>{const c=M3.cam,off=c.position.clone().sub(M3.tgt);const sp=new THREE.Spherical().setFromVector3(off);
+    if(M3.walk){const dir=M3.tgt.clone().sub(c.position);const s2=new THREE.Spherical().setFromVector3(dir);s2.theta-=dx*0.005;s2.phi=Math.max(0.2,Math.min(Math.PI-0.2,s2.phi+dy*0.005));M3.tgt.copy(c.position).add(new THREE.Vector3().setFromSpherical(s2));c.lookAt(M3.tgt);M3.need=true;return}
+    c.up.set(0,1,0);sp.theta-=dx*0.006;sp.phi=Math.max(0.03,Math.min(Math.PI-0.03,sp.phi-dy*0.006));c.position.copy(M3.tgt).add(new THREE.Vector3().setFromSpherical(sp));c.lookAt(M3.tgt);M3.need=true};
+  const pan=(dx,dy)=>{const c=M3.cam;const d=c.position.distanceTo(M3.tgt);const k=2*d*Math.tan(c.fov*Math.PI/360)/el.clientHeight;
+    const x=new THREE.Vector3().setFromMatrixColumn(c.matrix,0),y=new THREE.Vector3().setFromMatrixColumn(c.matrix,1);const mv=x.multiplyScalar(-dx*k).add(y.multiplyScalar(dy*k));
+    if(M3.walk)mv.y=0;c.position.add(mv);M3.tgt.add(mv);M3.need=true};
+  const zoom=(f,cx,cy)=>{const c=M3.cam;if(M3.walk){const dir=M3.tgt.clone().sub(c.position);dir.y=0;dir.normalize().multiplyScalar((1-f)*8);c.position.add(dir);M3.tgt.add(dir);M3.need=true;return}
+    const off=c.position.clone().sub(M3.tgt);const d0=off.length(),d1=Math.max(0.8,Math.min(900,d0*f));
+    if(cx!=null){const r=el.getBoundingClientRect();const nx=((cx-r.left)/r.width)*2-1,ny=-((cy-r.top)/r.height)*2+1;const k=(d0-d1)*Math.tan(c.fov*Math.PI/360);
+      const x=new THREE.Vector3().setFromMatrixColumn(c.matrix,0),y=new THREE.Vector3().setFromMatrixColumn(c.matrix,1);const sh=x.multiplyScalar(nx*k*c.aspect).add(y.multiplyScalar(ny*k));M3.tgt.add(sh)}
+    c.position.copy(M3.tgt).add(off.setLength(d1));c.lookAt(M3.tgt);M3.need=true};
+  M3.zoomBy=f=>zoom(f);
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+  el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});M3.anim=null;moved=0;down={x:e.clientX,y:e.clientY,t:performance.now()};
+    if(P.size===1){mode=(e.button===2||e.button===1||e.shiftKey)?"pan":"orbit";last={x:e.clientX,y:e.clientY}}
+    else if(P.size===2){mode="pinch";const a=[...P.values()];pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2}}});
+  el.addEventListener("pointermove",e=>{if(!P.has(e.pointerId)){if(e.pointerType==="mouse")m3Hover(e);return}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(mode==="pinch"&&P.size>=2){const a=[...P.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
+      if(pinch.d>0&&d>0)zoom(pinch.d/d,cx,cy);pan(cx-pinch.cx,cy-pinch.cy);pinch={d,cx,cy};moved=99;return}
+    if(!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;moved+=Math.abs(dx)+Math.abs(dy);last={x:e.clientX,y:e.clientY};if(moved<4)return;
+    if(mode==="pan")pan(dx,dy);else orbit(dx,dy)});
+  const up=e=>{const had=P.has(e.pointerId);P.delete(e.pointerId);if(!had)return;if(P.size===1){mode="orbit";const a=[...P.values()][0];last={x:a.x,y:a.y};moved=99;return}
+    if(P.size===0){if(moved<6&&down&&e.type==="pointerup"&&e.button!==2)m3Click(e);mode=null;last=null}};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);M3.ptrReset=()=>{P.clear();mode=null;last=null};
+  el.addEventListener("wheel",e=>{e.preventDefault();M3.anim=null;zoom(Math.pow(1.0016,e.deltaY*(e.deltaMode===1?30:1)),e.clientX,e.clientY)},{passive:false});
+  el.addEventListener("dblclick",e=>{const h=m3Pick(e);if(h){m3Select([h.n]);m3ZoomSel()}});
+  M3.keys={};const kd=e=>{if(!M3.root.isConnected)return;const k=String(e.key||"").toLowerCase();const inField=/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""));
+    if(inField&&!(e.type==="keydown"&&k==="escape"&&!(e.target.type==="search"&&e.target.value)))return;
+    if(e.type==="keydown"){if(k==="escape"){if(M3.measure){m3SetMeasure(false);return}if(M3.root.classList.contains("m3-full")){m3Full(false);return}if(M3.sel.size){m3Select([]);return}}
+      if(inField)return;if(document.activeElement!==M3.canvas&&!M3.walk)return;
+      if(k==="h"&&M3.sel.size){m3Hide([...M3.sel]);return}if(k==="f"){m3ZoomSel();return}}
+    if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)&&M3.walk){M3.keys[k]=e.type==="keydown";e.preventDefault()}};
+  window.addEventListener("keydown",kd);window.addEventListener("keyup",kd)}
+function m3Walk(){if(!M3.walk)return;const K=M3.keys||{},J=M3.joy||{x:0,y:0};let f=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0)+J.y,s=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+J.x;if(!f&&!s)return;
+  const now=performance.now(),dt=Math.min(0.1,(now-(M3.wt||now))/1000)||0.016;M3.wt=now;const c=M3.cam;const dir=M3.tgt.clone().sub(c.position);dir.y=0;dir.normalize();const rt=new THREE.Vector3(-dir.z,0,dir.x);
+  const mv=dir.multiplyScalar(f*4*dt).add(rt.multiplyScalar(s*3*dt));c.position.add(mv);M3.tgt.add(mv);M3.need=true}
+function m3SetWalk(on){M3.walk=on;M3.wt=0;M3.keys={};M3.joy={x:0,y:0};const c=M3.cam,ffl=(M3.link.frame||{}).ffl||3.47;
+  if(on){let p;if(M3.sel.size){p=m3ItemBox([...M3.sel]).getCenter(new THREE.Vector3())}else p=M3.tgt.clone();const dir=M3.tgt.clone().sub(c.position);dir.y=0;if(dir.lengthSq()<1e-6)dir.set(1,0,0);dir.normalize();
+    const pos=new THREE.Vector3(p.x-dir.x*6,ffl+1.7,p.z-dir.z*6);M3.hfov=75;m3Fly(pos,new THREE.Vector3(pos.x+dir.x*5,ffl+1.5,pos.z+dir.z*5),{hfov:75})}
+  else{M3.hfov=50;m3Fov();const dir=M3.tgt.clone().sub(c.position).normalize();M3.tgt.copy(c.position).add(dir.multiplyScalar(12))}
+  m3Bar();M3.need=true}
+
+/* --- picking, selection, visibility --- */
+function m3Pick(e){const r=M3.canvas.getBoundingClientRect();const v=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);M3.ray.setFromCamera(v,M3.cam);
+  const objs=[];for(const n in M3.mesh){const it=M3.items[n];if(m3Visible(n)&&it.id!=="gridlines"&&(M3.measure||it.grp!=="Slab"))M3.mesh[n].forEach(m=>objs.push(m))}
+  const planes=M3.renderer.clippingPlanes||[];const hits=M3.ray.intersectObjects(objs,false);
+  for(const h of hits){if(planes.every(p=>p.distanceToPoint(h.point)>=0)){const it=M3.items[h.object.userData.n];if(it&&it.shell)continue;return {n:h.object.userData.n,p:h.point}}}return null}
+function m3Click(e){const h=m3Pick(e);if(M3.measure){if(h)m3MeasurePt(h.p);return}
+  if(!h){if(!(e.ctrlKey||e.metaKey))m3Select([]);return}
+  if(e.ctrlKey||e.metaKey){const s=new Set(M3.sel);s.has(h.n)?s.delete(h.n):s.add(h.n);m3Select([...s])}else m3Select(M3.sel.size===1&&M3.sel.has(h.n)?[]:[h.n]);}
+function m3Hover(e){if(M3.hoverT)return;M3.hoverT=setTimeout(()=>{M3.hoverT=0;const tip=M3.root.querySelector(".m3-tip");if(!M3.root.isConnected)return;const h=m3Pick(e);
+    if(!h){tip.hidden=true;M3.canvas.style.cursor="";return}const it=M3.items[h.n];const r=M3.root.querySelector(".m3-stage").getBoundingClientRect();
+    tip.textContent=(it.tag||it.name||h.n)+(it.tag&&it.name?" · "+it.name:"");tip.style.left=(e.clientX-r.left+14)+"px";tip.style.top=(e.clientY-r.top+14)+"px";tip.hidden=false;M3.canvas.style.cursor="pointer"},60)}
+function m3Select(names,opt){M3.sel=new Set(names.filter(n=>M3.items[n]));M3.selLabel=(opt&&opt.label)||"";m3Paint();m3Props();m3TreeSync();
+  if(M3.sel.size&&innerWidth<1000)M3.root.classList.add("m3-props-open")}
+function m3Hide(names){names.forEach(n=>M3.hid.add(n));M3.sel=new Set();m3Paint();m3Props();m3TreeSync();m3Bar()}
+function m3Isolate(names){const keep=new Set(names);M3.hid=new Set(Object.keys(M3.items).filter(n=>!keep.has(n)&&!M3.items[n].shell&&M3.items[n].id!=="gridlines"));m3Paint();m3TreeSync();m3Bar();m3FitBox(m3ItemBox(names),true)}
+function m3Unhide(){M3.hid=new Set();m3Paint();m3TreeSync();m3Bar()}
+
+/* --- section box --- */
+function m3Section(on){if(!on){M3.sec=null;M3.renderer.clippingPlanes=[];M3.need=true;m3Bar();m3SecUi();return}
+  const b=M3.box.clone().expandByScalar(0.5);M3.sec={lo:b.min.clone(),hi:b.max.clone(),full:b};m3SecApply();m3Bar();m3SecUi()}
+function m3SecApply(){const s=M3.sec;if(!s)return;const P=THREE.Plane,V=THREE.Vector3;
+  M3.renderer.clippingPlanes=[new P(new V(1,0,0),-s.lo.x),new P(new V(-1,0,0),s.hi.x),new P(new V(0,1,0),-s.lo.y),new P(new V(0,-1,0),s.hi.y),new P(new V(0,0,1),-s.lo.z),new P(new V(0,0,-1),s.hi.z)];M3.need=true}
+function m3SecUi(){const box=M3.root.querySelector(".m3-sec");const s=M3.sec;box.hidden=!s;if(!s)return;const f=s.full;
+  const row=(ax,l,a,b)=>'<div class="m3-secrow"><span>'+l+'</span><input type="range" aria-label="'+l+' from" data-m3sec="'+ax+'lo" min="'+f.min[ax].toFixed(1)+'" max="'+f.max[ax].toFixed(1)+'" step="0.1" value="'+s.lo[ax].toFixed(1)+'"><input type="range" aria-label="'+l+' to" data-m3sec="'+ax+'hi" min="'+f.min[ax].toFixed(1)+'" max="'+f.max[ax].toFixed(1)+'" step="0.1" value="'+s.hi[ax].toFixed(1)+'"></div>';
+  box.innerHTML='<div class="m3-sech"><b>Section box</b><span><button type="button" data-m3="secfit">Fit to selection</button><button type="button" data-m3="secreset">Reset</button><button type="button" data-m3="section" aria-label="Close section box">'+icon("x",14)+'</button></span></div>'+row("x","F1 → F15")+row("z","FA → FJ")+row("y","Height")}
+
+/* --- measure --- */
+function m3DropMg(){if(M3.mg){M3.mg.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});M3.scene.remove(M3.mg);M3.mg=null}}
+function m3SetMeasure(on){m3DropMg();M3.measure=on?{pts:[]}:null;M3.root.querySelector(".m3-meas").hidden=true;M3.canvas.style.cursor=on?"crosshair":"";m3Bar();M3.need=true;
+  if(on)m3Note("Measure: tap the first point, then the second.");else m3Note("")}
+function m3MeasurePt(p){const m=M3.measure;if(m.pts.length>=2){m.pts=[];m3DropMg()}m.pts.push(p.clone());
+  if(!M3.mg){M3.mg=new THREE.Group();M3.scene.add(M3.mg)}const sph=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,8),new THREE.MeshBasicMaterial({color:0xffe600,depthTest:false}));sph.position.copy(p);sph.renderOrder=9;M3.mg.add(sph);
+  if(m.pts.length===2){const g=new THREE.BufferGeometry().setFromPoints(m.pts);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffe600,depthTest:false}));l.renderOrder=9;M3.mg.add(l);
+    const d=m.pts[1].clone().sub(m.pts[0]);m.text=d.length().toFixed(2)+" m";m.sub="along F "+Math.abs(d.x).toFixed(2)+" · across "+Math.abs(d.z).toFixed(2)+" · height "+Math.abs(d.y).toFixed(2);m3Note("Distance "+m.text+" ("+m.sub+" m). Tap again for a new measurement.")}
+  else m3Note("Now tap the second point.");M3.need=true}
+function m3Note(t){const n=M3.root.querySelector(".m3-note");n.textContent=t;n.hidden=!t}
+
+/* --- overlays: measure label, compass --- */
+function m3Overlay(){const c=M3.cam,st=M3.root.querySelector(".m3-stage");const w=st.clientWidth,h=st.clientHeight;
+  const lab=M3.root.querySelector(".m3-meas");const m=M3.measure;
+  if(m&&m.pts.length===2){const mid=m.pts[0].clone().add(m.pts[1]).multiplyScalar(0.5).project(c);lab.hidden=mid.z>1;lab.style.left=((mid.x+1)/2*w)+"px";lab.style.top=((1-mid.y)/2*h)+"px";lab.textContent=m.text}else lab.hidden=true;
+  const cv=M3.root.querySelector(".m3-compass canvas");const g=cv.getContext("2d");const S2=cv.width,R=S2/2;g.clearRect(0,0,S2,S2);
+  g.beginPath();g.arc(R,R,R-2,0,7);g.fillStyle="rgba(20,22,26,.62)";g.fill();
+  const q=c.quaternion.clone().invert();const fr=M3.link.frame||{};const nx=fr.u?fr.u[1]:0.81,nz=fr.v?fr.v[1]:-0.58;
+  const ax=[["F15",1,0,0,"#ffb04a"],["F1",-1,0,0,"#ffb04a"],["FJ",0,0,1,"#7fd0ff"],["FA",0,0,-1,"#7fd0ff"],["N",nx,0,nz,"#ffffff"]];
+  const pts=ax.map(a=>{const v=new THREE.Vector3(a[1],a[2],a[3]).normalize().applyQuaternion(q);return {l:a[0],x:R+v.x*(R-17),y:R-v.y*(R-17),z:v.z,c:a[4]}}).sort((a,b)=>a.z-b.z);
+  g.font="700 11px Arial";g.textAlign="center";g.textBaseline="middle";
+  pts.forEach(p=>{g.strokeStyle=p.c;g.globalAlpha=p.z<0?0.55:1;g.lineWidth=p.l==="N"?1:2;g.setLineDash(p.l==="N"?[3,3]:[]);g.beginPath();g.moveTo(R,R);g.lineTo(p.x,p.y);g.stroke();g.setLineDash([]);g.fillStyle=p.c;g.fillText(p.l,R+(p.x-R)*1.24,R+(p.y-R)*1.24)});g.globalAlpha=1}
+function m3Snap(dir){const b=M3.box,c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;const vf=M3.cam.fov*Math.PI/360;const d=r/Math.sin(Math.min(vf,Math.atan(Math.tan(vf)*M3.cam.aspect)))*1.05;
+  const D={F1:[-1,0.35,0],F15:[1,0.35,0],FA:[0,0.35,-1],FJ:[0,0.35,1],top:[0,1,0.0001]}[dir];const v=new THREE.Vector3().fromArray(D).normalize().multiplyScalar(d);if(M3.walk)m3SetWalk(false);
+  m3Fly(c.clone().add(v),c,{up:dir==="top"?new THREE.Vector3(0,0,-1):null})}
+
+/* --- model 3D: page shell, tree, properties, search, loading --- */
+const M3_MODES=[["normal","Normal"],["itr","ITR status"],["tpres","Test pack result"],["tp","Test pack"],["weld","Welds"],["svc","Pipe service"]];
+const M3_KIND={eq:"Equipment",pipe:"Pipe",valve:"Valve",struct:"Structure"};
+const M3_CONF={dim:"Position from drawing dimensions",scaled:"Position scaled off the drawing",approx:"Position approximate"};
+function m3Shell(){const R=M3.root=m3el("div","m3");
+  R.innerHTML='<div class="m3-bar" role="toolbar" aria-label="Model tools"></div>'+
+    '<div class="m3-body"><aside class="m3-tree" aria-label="Selection tree"><div class="m3-th"><div class="m3-search"><input type="search" placeholder="Find tag, line no. or TP no." aria-label="Find a tag, line number or test pack number" autocomplete="off"><div class="m3-res" hidden></div></div><button type="button" class="m3-x" data-m3="treeclose" aria-label="Close tree">'+icon("x",16)+'</button></div><div class="m3-tl"></div></aside>'+
+    '<div class="m3-stage"><div class="m3-tip" hidden></div><div class="m3-meas" hidden></div><div class="m3-note" role="status" aria-live="polite" hidden></div><div class="m3-load" role="status" aria-live="polite"></div>'+
+      '<div class="m3-sec" hidden></div>'+
+      '<div class="m3-compass" title="Compass: F1/F15 and FA/FJ sides of the building. Tap a side to look from it."><canvas width="92" height="92"></canvas><div class="m3-cbtn"><button type="button" data-m3="snap" data-v="F1">F1</button><button type="button" data-m3="snap" data-v="F15">F15</button><button type="button" data-m3="snap" data-v="FA">FA</button><button type="button" data-m3="snap" data-v="FJ">FJ</button><button type="button" data-m3="snap" data-v="top">Top</button></div></div>'+
+      '<div class="m3-zoom"><button type="button" data-m3="zin" aria-label="Zoom in">+</button><button type="button" data-m3="zout" aria-label="Zoom out">−</button></div>'+
+      '<div class="m3-joy" hidden><button type="button" data-joy="0,1" aria-label="Walk forward">▲</button><div><button type="button" data-joy="-1,0" aria-label="Step left">◀</button><button type="button" data-joy="1,0" aria-label="Step right">▶</button></div><button type="button" data-joy="0,-1" aria-label="Walk back">▼</button></div>'+
+      '<div class="m3-leg" hidden></div></div>'+
+    '<aside class="m3-props" aria-label="Properties"></aside></div>';
+  R.addEventListener("click",m3OnClick);
+  R.addEventListener("click",e=>{if(e.target.closest("[data-act]")&&R.classList.contains("m3-full"))m3Full(false)},true);
+  R.addEventListener("scroll",e=>{const t=e.target;if(t.classList&&(t.classList.contains("m3-tl")||t.classList.contains("m3-props")))(M3.scr||(M3.scr={}))[t.classList.contains("m3-tl")?"m3-tl":"m3-props"]=t.scrollTop},true);
+  R.addEventListener("focusin",e=>{M3.foc=e.target});R.addEventListener("focusout",e=>{if(R.isConnected&&!(e.relatedTarget&&R.contains(e.relatedTarget)))M3.foc=null});
+  R.addEventListener("input",e=>{const t=e.target;if(t.dataset.m3sec){const ax=t.dataset.m3sec[0],side=t.dataset.m3sec.slice(1);const s=M3.sec;if(!s)return;let v=+t.value;if(side==="lo")v=Math.min(v,s.hi[ax]-0.2);else v=Math.max(v,s.lo[ax]+0.2);s[side][ax]=v;m3SecApply();return}
+    if(t.closest(".m3-search"))m3Search(t.value)});
+  R.addEventListener("change",e=>{const t=e.target;if(t.dataset.m3==="mode"){M3.mode=t.value;m3Paint();m3Legend();m3TreeDots()}if(t.dataset.m3==="view"){if(t.value)m3View(t.value)}if(t.dataset.m3==="files"){const f=[...t.files];t.value="";m3Upload(f)}});
+  R.addEventListener("keydown",e=>{if(e.target.closest(".m3-search")){if(e.key==="Enter"){const b=R.querySelector(".m3-res button");if(b)b.click()}if(e.key==="Escape"){e.target.value="";m3Search("")}}});
+  const joy=R.querySelector(".m3-joy");const jset=(e,on)=>{const b=e.target.closest("[data-joy]");if(!b)return;e.preventDefault();const [x,y]=b.dataset.joy.split(",").map(Number);M3.joy=on?{x,y}:{x:0,y:0};M3.wt=0};
+  joy.addEventListener("pointerdown",e=>jset(e,true));["pointerup","pointerleave","pointercancel"].forEach(t=>joy.addEventListener(t,e=>{M3.joy={x:0,y:0}}));
+  return R}
+function m3Mount(){const host=document.getElementById("m3host");if(!host)return;if(!M3.root)m3Shell();if(M3.root.parentNode!==host){const foc=M3.foc;host.appendChild(M3.root);if(M3.ptrReset)M3.ptrReset();
+    for(const c in (M3.scr||{})){const el=M3.root.getElementsByClassName(c)[0];if(el)el.scrollTop=M3.scr[c]}
+    if(foc&&M3.root.contains(foc)&&document.activeElement===document.body){try{foc.focus({preventScroll:true})}catch(e){}}}
+  const cfg=m3cfg();if(!cfg){m3Empty();return}
+  const key=cfg.link+"|"+Object.keys(cfg.files).map(k=>cfg.files[k].aid).join(",");
+  if(M3.key!==key){M3.key=key;m3Load(cfg)}else if(M3.st==="ready"){m3Sync();if(M3.renderer)m3Resize()}}
+function m3Empty(){M3.st="empty";const L=M3.root.querySelector(".m3-load");L.hidden=false;
+  L.innerHTML='<b>No 3D model loaded yet</b><span>The 3D model files (model3d.json and the .glb files) are in the project folder under Claude outputs › 3D model.</span>'+(S.canEdit?'<label class="btn sm m3-up">Load model files<input type="file" data-m3="files" multiple accept=".glb,.json"></label>':'<span>Ask the QA coordinator to load them.</span>');
+  m3BarBasic()}
+function m3BarBasic(){M3.root.querySelector(".m3-bar").innerHTML=""}
+async function m3Load(cfg){const tok=M3.tok=(M3.tok||0)+1;const stale=()=>tok!==M3.tok;M3.st="loading";const L=M3.root.querySelector(".m3-load");L.hidden=false;const say=t=>{L.innerHTML='<b>Loading the 3D model…</b><span>'+esc(t)+'</span>'};
+  try{say("Getting the viewer");await m3script(M3_THREE);if(stale())return;
+    if(M3.scene){if(M3.measure)m3SetMeasure(false);if(M3.sec)m3Section(false);M3.anim=null}
+    if(M3.scene){/* new files: start clean */for(const n in M3.mesh)M3.mesh[n].forEach(m=>{m.geometry.dispose();m.parent&&m.parent.remove(m)});[...M3.scene.children].forEach(c=>{if(c!==M3.cam)M3.scene.remove(c)});M3.scene.add(new THREE.HemisphereLight(0xffffff,0x555555,0.72))}
+    M3.items={};M3.mesh={};M3.byId={};M3.sel=new Set();M3.hid=new Set();M3.cache={};
+    say("Reading the link file");const lr=await fetch(blobUrl(cfg.link),{credentials:"same-origin"});if(!lr.ok)throw new Error("The model link file is not in the cloud (model3d.json).");const lk=await lr.json();if(stale())return;M3.link=lk;
+    M3.link.items=M3.link.items||{};M3.link.files=M3.link.files||{};
+    for(const n of Object.keys(M3.link.items)){const it=M3.link.items[n]=m3Clean(M3.link.items[n],n);if(it.id&&!M3.byId[it.id])M3.byId[it.id]=it}
+    if(!M3.renderer)m3Init();
+    const keys=Object.keys(cfg.files).sort((a,b)=>(a==="building"?-1:b==="building"?1:0));let done=0,first=true;const miss=[];
+    for(const k of keys){const f=cfg.files[k];say("Area "+(done+1)+" of "+keys.length+": "+((M3.link.files[k]||{}).name||k));
+      try{const r=await fetch(blobUrl(f.aid),{credentials:"same-origin"});if(!r.ok)throw new Error("not in cloud");const g=m3ParseGlb(await r.arrayBuffer());if(stale())return;m3AddGlb(g,k)}catch(err){if(stale())return;miss.push((M3.link.files[k]||{}).name||k)}
+      done++;if(first&&M3.box){first=false;const v=(M3.link.views||[])[0];if(v){M3.cam.position.fromArray(v.pos);M3.tgt.fromArray(v.look);M3.hfov=v.hfov||50;m3Fov();M3.cam.lookAt(M3.tgt);M3.view=v.id}else m3FitBox(M3.box)}}
+    if(!Object.keys(M3.mesh).length)throw new Error("None of the model files could be read.");
+    M3.st="ready";L.hidden=true;m3Bar();m3Tree();m3Props();m3Legend();m3Paint();
+    if(miss.length)toast("Not loaded: "+miss.join(", ")+". Load the model files again.",true);
+    if(M3.want){const w=M3.want;M3.want=null;m3Goto(w)}
+  }catch(err){if(stale())return;M3.st="error";L.innerHTML='<b>The 3D model did not load</b><span>'+esc(err.message||String(err))+'</span><button type="button" class="btn sm" data-m3="retry">Try again</button>'+(S.canEdit?'<label class="btn sm ghost m3-up">Load model files<input type="file" data-m3="files" multiple accept=".glb,.json"></label>':"")}}
+function m3Sync(){/* app data changed (ITRs, register): refresh statuses */M3.cache={};if(M3.mode!=="normal")m3Paint();m3TreeDots();m3Props()}
+async function m3Upload(files){files=[...(files||[])];if(!files.length)return;const L=M3.root.querySelector(".m3-load");L.hidden=false;
+  try{if(!assets)throw new Error("Files can only be loaded in the online app.");
+    const lf=files.find(f=>/model3d.*\.json$/i.test(f.name));if(!lf)throw new Error("Pick model3d.json together with the .glb files.");
+    const link=JSON.parse(await lf.text());if(!link.items||!link.files)throw new Error("model3d.json is not a model link file.");
+    const want=Object.keys(link.files);const got={};const missing=[];
+    want.forEach(k=>{const f=files.find(x=>x.name===link.files[k].file);if(f)got[k]=f;else missing.push(link.files[k].file)});
+    if(missing.length)throw new Error("Missing: "+missing.join(", ")+". Pick every .glb file in the folder.");
+    const big=Object.values(got).find(f=>f.size>20*1024*1024);if(big)throw new Error(big.name+" is over the 20 MB upload limit.");
+    const out={dated:link.dated||"",stage:link.stage||"",files:{}};let i=0;
+    for(const k of want){i++;L.innerHTML='<b>Uploading the 3D model…</b><span>File '+i+' of '+(want.length+1)+': '+esc(got[k].name)+'</span>';const r=await assets.upload(got[k],{type:"model/gltf-binary"});out.files[k]={aid:r.id,name:got[k].name,size:got[k].size}}
+    L.innerHTML='<b>Uploading the 3D model…</b><span>Link file</span>';const r=await assets.upload(lf,{type:"application/json"});out.link=r.id;
+    await putSettings(Object.assign({},S.settings||{},{model3d:out}));if(!S.settings||!S.settings.model3d){S.settings=Object.assign({},S.settings||{},{model3d:out})}
+    toast("3D model loaded");render()
+  }catch(err){toast(err.code==="quota_exceeded"?"Cloud storage is full.":(err.message||String(err)),true);if(M3.st==="ready")L.hidden=true;else if(m3cfg())m3Load(m3cfg());else m3Empty()}}
+
+/* toolbar */
+function m3Bar(){const b=M3.root.querySelector(".m3-bar");if(M3.st!=="ready"){b.innerHTML="";return}const V=M3.link.views||[];const fa=b.contains(document.activeElement)?document.activeElement.dataset.m3:null;
+  const tb=(act,label,on,extra)=>'<button type="button" class="m3-b" data-m3="'+act+'"'+(on!=null?' aria-pressed="'+!!on+'"':"")+(extra||"")+'>'+label+'</button>';
+  b.innerHTML='<div class="m3-g">'+tb("tree","Tree",null,' data-only="narrow"')+tb("home","Home")+
+    '<label class="m3-sel"><span>View</span><select data-m3="view" aria-label="Saved viewpoints"><option value="">Saved views…</option>'+V.map(v=>'<option value="'+esc(v.id)+'"'+(M3.view===v.id?" selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></label>'+
+    '<label class="m3-sel"><span>Colour</span><select data-m3="mode" aria-label="Colour mode">'+M3_MODES.map(m=>'<option value="'+m[0]+'"'+(M3.mode===m[0]?" selected":"")+'>'+m[1]+'</option>').join("")+'</select></label></div>'+
+    '<div class="m3-g">'+tb("walk","Walk",M3.walk)+tb("measure","Measure",!!M3.measure)+tb("section","Section",!!M3.sec)+tb("shell","Roof &amp; columns",M3.shell)+tb("grid","Grid",M3.grid)+
+    (M3.hid.size?tb("unhide","Unhide all ("+M3.hid.size+")"):"")+tb("full",M3.root.classList.contains("m3-full")?"Exit full screen":"Full screen")+
+    (S.canEdit?'<label class="m3-b m3-up" title="Replace the model files">Load files<input type="file" data-m3="files" multiple accept=".glb,.json"></label>':"")+'</div>';
+  if(fa){const n=b.querySelector('[data-m3="'+fa+'"]');if(n){try{n.focus({preventScroll:true})}catch(e){}}}
+  M3.root.querySelector(".m3-joy").hidden=!M3.walk}
+function m3Legend(){const l=M3.root.querySelector(".m3-leg");const d=(c,t)=>'<span><i style="background:#'+("00000"+c.toString(16)).slice(-6)+'"></i>'+t+'</span>';let h="";
+  if(M3.mode==="itr")h=d(M3_STC.done,"All ITRs FCS complete")+d(M3_STC.prog,"Under way")+d(M3_STC.open,"Not started")+d(M3_STC.none,"No ITR yet");
+  else if(M3.mode==="tpres")h=d(M3_STC.done,"Test pack passed")+d(M3_STC.prog,"Not tested yet")+d(M3_STC.bad,"Failed")+d(M3_STC.na,"No test pack");
+  else if(M3.mode==="tp")h='<span>Each test pack has its own colour. Tap a pipe to see which.</span>'+d(M3_STC.na,"No test pack");
+  else if(M3.mode==="weld")h=d(M3_STC.done,"All weld ITRs complete")+d(M3_STC.prog,"Some complete")+d(M3_STC.open,"None complete")+d(M3_STC.none,"No weld ITRs logged")+d(M3_STC.na,"Not a pipe");
+  else if(M3.mode==="svc"){const sv=M3.link.services||{};const used=new Set(Object.values(M3.items).filter(i=>i.k==="pipe").map(i=>i.svc));h=Object.keys(sv).filter(k=>used.has(k)).map(k=>d(m3Hex(sv[k]),esc(k+" "+(sv[k].name||"")))).join("")}
+  l.innerHTML=h;l.hidden=!h}
+
+/* tree: Area -> group -> item */
+function m3Groups(){const A={};const order=Object.keys(M3.link.areas||{});
+  for(const n in M3.items){const it=M3.items[n];if(it.shell||it.id==="gridlines")continue;const ak=it.aid||(it.f==="building"?"building":it.f)||"other";const a=A[ak]||(A[ak]={});
+    let g;if(it.k==="eq")g="Equipment";else if(it.k==="valve")g="Valves";else if(it.k==="pipe"){const t=m3TpOf(it);g=t?t.tp:"Pipes with no test pack"}else g=it.grp||"Structure";
+    (a[g]||(a[g]=[])).push(n)}
+  const rank=g=>g==="Equipment"?0:/^TP-/.test(g)?1:g==="Pipes with no test pack"?2:g==="Valves"?3:4;
+  return Object.keys(A).sort((x,y)=>{const i=order.indexOf(x),j=order.indexOf(y);return (i<0?99:i)-(j<0?99:j)}).map(ak=>({ak,name:((M3.link.areas||{})[ak]||{}).name||ak,
+    groups:Object.keys(A[ak]).sort((x,y)=>rank(x)-rank(y)||x.localeCompare(y)).map(g=>({g,names:A[ak][g].sort((x,y)=>String(M3.items[x].tag||M3.items[x].name).localeCompare(String(M3.items[y].tag||M3.items[y].name),undefined,{numeric:true}))}))}))}
+function m3Tree(){const tl=M3.root.querySelector(".m3-tl");const G=M3.groups=m3Groups();const open=M3.treeOpen||(M3.treeOpen={});let h="";
+  G.forEach(a=>{const n=a.groups.reduce((s,g)=>s+g.names.length,0);h+='<details class="m3-a" data-k="'+esc(a.ak)+'"'+(open[a.ak]?" open":"")+'><summary><span class="m3-sn">'+esc(a.name)+'</span><span class="m3-ct">'+n+'</span><button type="button" class="m3-pick" data-m3="selarea" data-v="'+esc(a.ak)+'" aria-label="Select all of '+esc(a.name)+'">Select</button></summary>';
+    a.groups.forEach(g=>{const gk=a.ak+"|"+g.g;h+='<details class="m3-gp" data-k="'+esc(gk)+'"'+(open[gk]?" open":"")+'><summary><span class="m3-sn">'+esc(g.g.replace(/^TP-/,"TP "))+'</span><span class="m3-ct">'+g.names.length+'</span><button type="button" class="m3-pick" data-m3="selgrp" data-v="'+esc(gk)+'" aria-label="Select all in '+esc(g.g)+'">Select</button></summary>'+
+        g.names.map(nm=>{const it=M3.items[nm];return '<div class="m3-row" data-n="'+esc(nm)+'"><button type="button" class="m3-it" data-m3="pick" data-v="'+esc(nm)+'"><i class="m3-d"></i><span class="t">'+esc(it.tag||it.name||nm)+'</span><span class="s">'+esc(it.tag?it.name||"":"")+'</span></button><button type="button" class="m3-eye" data-m3="eye" data-v="'+esc(nm)+'" aria-label="Hide or show '+esc(it.tag||it.name||nm)+'" aria-pressed="false">'+icon("x",12)+'</button></div>'}).join("")+'</details>'});
+    h+='</details>'});
+  tl.innerHTML=h;tl.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{open[d.dataset.k]=d.open}));m3TreeDots();m3TreeSync()}
+function m3TreeDots(){if(M3.st!=="ready")return;const col=n=>{const it=M3.items[n];if(it.k==="struct")return "na";return m3Stat(it).cls};
+  const T={done:"All ITRs FCS complete",prog:"ITRs under way",open:"ITRs not started",none:"No ITR yet",na:""};
+  M3.root.querySelectorAll(".m3-row").forEach(r=>{const d=r.querySelector(".m3-d");const c=col(r.dataset.n);d.className="m3-d c-"+c;d.title=T[c]||"";const b=r.querySelector(".m3-it");b.setAttribute("aria-label",b.querySelector(".t").textContent+(T[c]?", "+T[c]:""))})}
+function m3TreeSync(){if(M3.st!=="ready")return;let first=null;M3.root.querySelectorAll(".m3-row").forEach(r=>{const n=r.dataset.n,on=M3.sel.has(n);r.classList.toggle("on",on);r.classList.toggle("off",M3.hid.has(n));r.querySelector(".m3-eye").setAttribute("aria-pressed",M3.hid.has(n));if(on&&!first)first=r});
+  if(first&&M3.sel.size===1){let p=first.parentNode;while(p&&p.tagName==="DETAILS"){p.open=true;p=p.parentNode}const tl=M3.root.querySelector(".m3-tl");const a=first.getBoundingClientRect(),b=tl.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)tl.scrollTop+=a.top-b.top-b.height/3}}
+
+/* search */
+function m3Search(q){const box=M3.root.querySelector(".m3-res");const k=mNorm(q);if(M3.st!=="ready"||k.length<2){box.hidden=true;box.innerHTML="";return}const out=[];const tps=new Map();
+  for(const n in M3.items){const it=M3.items[n];if(it.shell)continue;const hay=mNorm([it.tag,it.name,it.line,it.iso&&it.ln?it.iso+"-"+it.ln:"",n].join(" "));const t=it.k==="pipe"?m3TpOf(it):null;
+    if(t&&mNorm(t.tp).includes(k)){if(!tps.has(t.tp))tps.set(t.tp,[]);tps.get(t.tp).push(n)}
+    if(hay.includes(k))out.push(n)}
+  const rk=n=>{const it=M3.items[n],T=mNorm(it.tag||"");return it.ln===q.trim()?0:T===k?0:T.startsWith(k)?1:T.includes(k)?2:3};out.sort((a,b)=>{const A=mNorm(M3.items[a].tag||""),B=mNorm(M3.items[b].tag||"");return rk(a)-rk(b)||A.localeCompare(B,undefined,{numeric:true})});
+  let h="";[...tps.keys()].sort().slice(0,5).forEach(tp=>{h+='<button type="button" data-m3="picktp" data-v="'+esc(tp)+'"><b>'+esc(tp)+'</b><span>Test pack · '+tps.get(tp).length+' pipes</span></button>'});
+  out.slice(0,14).forEach(n=>{const it=M3.items[n];h+='<button type="button" data-m3="find" data-v="'+esc(n)+'"><b>'+esc(it.tag||it.name||n)+'</b><span>'+esc([M3_KIND[it.k]||"",it.area||""].filter(Boolean).join(" · "))+'</span></button>'});
+  box.innerHTML=h||'<p>Nothing in the model matches. Try a tag (PU4000), a line no. (5089) or a TP no. (2307).</p>';box.hidden=false}
+function m3Goto(q){/* from other pages: a tag, line or TP */if(M3.st!=="ready"){M3.want=q;return}const k=mNorm(q);if(!k)return;const tp=tpItems().find(t=>mNorm(t.tp)===k);
+  if(tp){const ns=Object.keys(M3.items).filter(n=>{const t=M3.items[n].k==="pipe"&&m3TpOf(M3.items[n]);return t&&t.tp===tp.tp});if(ns.length){m3Select(ns,{label:tp.tp});m3ZoomSel();return}}
+  const n=Object.keys(M3.items).find(n=>mNorm(M3.items[n].tag)===k||mNorm(M3.items[n].id)===k)||Object.keys(M3.items).find(n=>mNorm([M3.items[n].tag,M3.items[n].line].join(" ")).includes(k));
+  if(n){m3Select([n]);m3ZoomSel()}}
+
+/* properties */
+function m3ItrList(rs,max){return '<div class="m3-itrs">'+rs.slice(0,max).map(r=>{const x=itrState(r);const c=(x.s==="Closed"||x.s==="FCS complete")?"done":x.s==="In progress"?"prog":"open";
+    return '<button type="button" class="m3-itr" data-act="open" data-c="itrs" data-id="'+esc(r.id)+'"><i class="m3-d c-'+c+'"></i><span><b>'+esc(r.tpl||"ITR")+'</b> '+esc(r.title||r.no||"")+'<br><em>'+esc(x.s)+'</em></span></button>'}).join("")+(rs.length>max?'<p class="m3-more">and '+(rs.length-max)+' more. Use Open ITRs to see them all.</p>':"")+'</div>'}
+function m3TpBlock(t){const r=tpRes(t);return '<div class="m3-tp"><div class="m3-h">Test pack</div><button type="button" class="m3-itr" data-act="mtp" data-v="'+esc(t.tp)+'"><i class="m3-d c-'+(r[0]==="done"?"done":r[0]==="bad"?"open":"prog")+'"></i><span><b>'+esc(t.tp)+'</b><br><em>'+esc(r[1]+(t.date?" "+t.date:""))+(t.test?" · "+esc(t.test)+" bar.g":"")+'</em><br>'+esc(t.desc||"")+'</span></button></div>'}
+function m3Props(){const P=M3.root.querySelector(".m3-props");if(M3.st!=="ready"){P.innerHTML="";return}const ns=[...M3.sel];
+  const close='<button type="button" class="m3-x" data-m3="propsclose" aria-label="Close properties">'+icon("x",16)+'</button>';
+  const acts=(extra)=>'<div class="m3-act">'+(extra||"")+'<button type="button" class="btn sm ghost" data-m3="zoomsel">Zoom to</button><button type="button" class="btn sm ghost" data-m3="isolate">Isolate</button><button type="button" class="btn sm ghost" data-m3="hidesel">Hide</button></div>';
+  if(!ns.length){const n=Object.keys(M3.items).length;P.innerHTML=close+'<div class="m3-ey">Properties</div><h2>Nothing selected</h2><p class="m3-p">Tap an item in the model or in the tree to see its ITRs, test pack and job pack.</p>'+
+      '<div class="m3-kv"><span>Model</span><b>'+esc(M3.link.stage==="A"?"Stage A: rebuilt from drawings":"Stage "+(M3.link.stage||""))+'</b><span>Built</span><b>'+esc(M3.link.dated||"")+'</b><span>Items</span><b>'+n+'</b></div>'+
+      '<p class="m3-p m3-sm">Drag to orbit. Right-drag or two fingers to pan. Wheel or pinch to zoom. Double-tap an item to zoom to it. The model is for finding things; always work to the issued drawings.</p>';return}
+  if(ns.length>1){const its=ns.map(n=>M3.items[n]);const tpn=M3.selLabel&&/^TP-/.test(M3.selLabel)?tpItems().find(t=>t.tp===M3.selLabel):null;const area=!tpn&&M3.selArea?((M3.link.areas||{})[M3.selArea]||null):null;
+    let h=close+'<div class="m3-ey">'+(tpn?"Test pack":area?"Area":"Selection")+'</div><h2>'+esc(tpn?tpn.tp:area?area.name:ns.length+" items")+'</h2>';
+    if(tpn){const w=[];const seen=new Set();its.forEach(it=>m3Welds(it).forEach(r=>{if(!seen.has(r.id)){seen.add(r.id);w.push(r)}}));const wd=w.filter(r=>{const s=itrState(r).s;return s==="Closed"||s==="FCS complete"}).length;
+      h+='<p class="m3-p">'+esc(tpn.desc||"")+'</p><div class="m3-kv"><span>Result</span><b>'+esc(tpRes(tpn)[1]+(tpn.date?" "+tpn.date:""))+'</b>'+(tpn.test?'<span>Test pressure</span><b>'+esc(tpn.test)+' bar.g</b>':"")+'<span>Lines</span><b>'+esc(tpn.lines||"")+'</b>'+(tpn.pids?'<span>P&amp;IDs</span><b>'+esc(tpn.pids)+'</b>':"")+'<span>Weld ITRs</span><b>'+(w.length?wd+" of "+w.length+" FCS complete":"None logged")+'</b><span>In the model</span><b>'+ns.length+' pipe runs</b></div>';
+      h+=acts('<button type="button" class="btn sm" data-act="mtp" data-v="'+esc(tpn.tp)+'">Open test pack</button>')}
+    else if(area){const rs=area.area?S.itrs.filter(r=>r.area===area.area):[];const st=mStat(rs);
+      h+='<div class="m3-kv"><span>ITRs</span><b>'+(st.n?st.d+" of "+st.n+" FCS complete"+(st.p?" · "+st.p+" under way":""):"None yet")+'</b><span>In the model</span><b>'+ns.length+' items</b></div>'+acts(area.pack?'<button type="button" class="btn sm" data-act="gopack" data-v="'+esc(area.pack)+'">Open job pack</button>':"")}
+    else h+=acts();
+    h+='<div class="m3-h">Selected</div><div class="m3-list">'+ns.slice(0,60).map(n=>'<button type="button" data-m3="pick" data-v="'+esc(n)+'">'+esc(M3.items[n].tag||M3.items[n].name||n)+'</button>').join("")+(ns.length>60?'<span>and '+(ns.length-60)+' more</span>':"")+'</div>';P.innerHTML=h;return}
+  const it=M3.items[ns[0]];const st=it.k==="struct"?{n:0,rs:[]}:m3Stat(it);const rs=st.rs||[];const ar=(M3.link.areas||{})[it.aid]||{};const pack=it.pack||ar.pack||"";
+  let h=close+'<div class="m3-ey">'+esc(M3_KIND[it.k]||"Item")+(it.conf&&M3_CONF[it.conf]?" · "+M3_CONF[it.conf].toLowerCase():"")+'</div><h2>'+esc(it.tag||it.name||ns[0])+'</h2>'+(it.tag&&it.name?'<p class="m3-p">'+esc(it.name)+'</p>':"");
+  h+='<div class="m3-kv">'+(it.area?'<span>Area</span><b>'+esc(it.area)+'</b>':"");
+  if(it.k==="pipe"||it.k==="valve"){h+=(it.line?'<span>Line no.</span><b>'+esc(it.line)+'</b>':"")+(it.dn?'<span>Size</span><b>DN'+esc(it.dn)+(it.od?" (OD "+Math.round(it.od*1000)+" mm)":"")+'</b>':"");
+    if(it.svc){const s=(M3.link.services||{})[it.svc];h+='<span>Service</span><b>'+esc(it.svc+(s?" – "+s.name:""))+'</b>'}
+    if(it.iso)h+='<span>Iso</span><b>'+esc(it.iso)+'</b>';if(it.len)h+='<span>Modelled length</span><b>'+esc(it.len)+' m</b>'}
+  if(it.k!=="struct")h+='<span>ITRs</span><b>'+(st.n?st.d+" of "+st.n+" FCS complete"+(st.p?" · "+st.p+" under way":""):"None yet")+'</b>';
+  if(it.k==="pipe"){const w=m3Welds(it);const wd=w.filter(r=>{const s=itrState(r).s;return s==="Closed"||s==="FCS complete"}).length;h+='<span>Weld ITRs</span><b>'+(w.length?wd+" of "+w.length+" FCS complete":"None logged")+'</b>'}
+  h+='</div>';
+  const tps=it.k==="eq"?m3TpsOfEq(it):m3TpsOf(it);tps.slice(0,4).forEach(t=>{h+=m3TpBlock(t)});
+  if(tps[0]&&tps[0]._link)h+='<p class="m3-p m3-sm">Test pack taken from the drawing take-off. The register does not list this line number, so check it.</p>';
+  if(it.k!=="struct"&&!tps.length&&it.k!=="eq")h+='<p class="m3-p m3-sm">No test pack in the register lists this line.</p>';
+  if(rs.length)h+='<div class="m3-h">ITRs</div>'+m3ItrList(rs,8);
+  const q=it.k==="pipe"?(it.ln||""):(it.tag||"");
+  h+=acts((rs.length?'<button type="button" class="btn sm" data-act="mitrs" data-v="'+esc(q)+'">Open ITRs</button>':"")+(tps[0]?'<button type="button" class="btn sm" data-act="mtp" data-v="'+esc(tps[0].tp)+'">Open test pack</button>':"")+(pack?'<button type="button" class="btn sm" data-act="gopack" data-v="'+esc(pack)+'">Open job pack</button>':""));
+  if(it.src||it.note)h+='<p class="m3-p m3-sm">'+(it.src?"Taken from "+esc(it.src)+". ":"")+esc(it.note||"")+'</p>';
+  if(it._auto)h+='<p class="m3-p m3-sm">Linked by its name in the model file.</p>';
+  P.innerHTML=h}
+
+/* clicks inside the viewer */
+function m3Full(on){M3.root.classList.toggle("m3-full",on);document.documentElement.classList.toggle("m3-lock",on);m3Bar();setTimeout(m3Resize,30)}
+function m3OnClick(e){const b=e.target.closest("[data-m3]");if(!b||b.tagName==="SELECT"||b.tagName==="INPUT")return;const a=b.dataset.m3,v=b.dataset.v;
+  if(a==="home")m3Home();else if(a==="walk")m3SetWalk(!M3.walk);else if(a==="measure")m3SetMeasure(!M3.measure);else if(a==="section")m3Section(!M3.sec);
+  else if(a==="secreset")m3Section(true);else if(a==="secfit"){if(!M3.sel.size){toast("Select an item first.");return}const bb=m3ItemBox([...M3.sel]).expandByScalar(1);M3.sec.lo.copy(bb.min).max(M3.sec.full.min);M3.sec.hi.copy(bb.max).min(M3.sec.full.max);m3SecApply();m3SecUi()}
+  else if(a==="shell"){M3.shell=!M3.shell;m3Paint();m3Bar()}else if(a==="grid"){M3.grid=!M3.grid;m3Paint();m3Bar()}
+  else if(a==="unhide")m3Unhide();else if(a==="full")m3Full(!M3.root.classList.contains("m3-full"));
+  else if(a==="zin")M3.zoomBy(0.75);else if(a==="zout")M3.zoomBy(1.33);else if(a==="snap")m3Snap(v);
+  else if(a==="tree")M3.root.classList.toggle("m3-tree-open");else if(a==="treeclose")M3.root.classList.remove("m3-tree-open");else if(a==="propsclose"){M3.root.classList.remove("m3-props-open");if(innerWidth>=1000)m3Select([])}
+  else if(a==="pick"){M3.selArea="";m3Select([v]);if(e.detail>1)m3ZoomSel()}
+  else if(a==="find"){M3.selArea="";m3Select([v]);m3ZoomSel();M3.root.querySelector(".m3-res").hidden=true;M3.root.classList.remove("m3-tree-open")}
+  else if(a==="picktp"){M3.selArea="";const ns=Object.keys(M3.items).filter(n=>{const t=M3.items[n].k==="pipe"&&m3TpOf(M3.items[n]);return t&&t.tp===v});m3Select(ns,{label:v});m3ZoomSel();M3.root.querySelector(".m3-res").hidden=true;M3.root.classList.remove("m3-tree-open")}
+  else if(a==="selarea"){e.preventDefault();const g=(M3.groups||[]).find(x=>x.ak===v);if(g){M3.selArea=v;m3Select(g.groups.reduce((s,x)=>s.concat(x.names),[]));m3ZoomSel()}}
+  else if(a==="selgrp"){e.preventDefault();const [ak,gn]=v.split("|");const g=(M3.groups||[]).find(x=>x.ak===ak);const gg=g&&g.groups.find(x=>x.g===gn);if(gg){M3.selArea="";m3Select(gg.names,{label:/^TP-/.test(gn)?gn:""});m3ZoomSel()}}
+  else if(a==="eye"){M3.hid.has(v)?M3.hid.delete(v):M3.hid.add(v);M3.sel.delete(v);m3Paint();m3Props();m3TreeSync();m3Bar()}
+  else if(a==="zoomsel")m3ZoomSel();else if(a==="isolate"){if(M3.sel.size)m3Isolate([...M3.sel])}else if(a==="hidesel"){if(M3.sel.size)m3Hide([...M3.sel])}
+  else if(a==="retry"){const c=m3cfg();if(c){M3.key="";m3Mount()}}}
+
+function m3TabOn(){return S.mtab?S.mtab==="3d":!!m3cfg()}
+function m3Tabs(on){if(!m3cfg()&&!S.canEdit)return "";return '<div class="mtabs" role="tablist" aria-label="Model type"><button role="tab" data-act="mtab" data-v="3d" aria-selected="'+on+'">3D model</button><button role="tab" data-act="mtab" data-v="pics" aria-selected="'+!on+'">Pictures</button></div>'}
 function viewModel(){
   const M=mdl();
-  let h=head("Model","Screenshots of the Navisworks model with the equipment and test packs pinned. Tap a pin to see its ITRs, test pack and job pack.","");
+  const m3on=m3TabOn()&&(!!m3cfg()||S.canEdit);
+  let h=head("Model",m3on?"3D model of the MFRO building. Tap an item to see its ITRs, test pack and job pack.":"Screenshots of the Navisworks model with the equipment and test packs pinned. Tap a pin to see its ITRs, test pack and job pack.","")+m3Tabs(m3on);
   if(!S.loaded)return h+loadingOr("");
+  if(m3on){requestAnimationFrame(m3Mount);return h+'<div id="m3host"></div>'}
   if(!M)return h+emptyState("No model views yet","The model screenshots appear here once they are loaded.");
   const v=mCur(M);
   h+='<div class="mtabs" role="tablist" aria-label="Model views">'+M.views.map(x=>'<button role="tab" data-act="mview" data-v="'+esc(x.id)+'" aria-selected="'+(x.id===v.id)+'">'+esc(x.name)+'</button>').join("")+'</div>';
