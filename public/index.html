@@ -787,6 +787,50 @@ button.fx-card:hover{box-shadow:var(--card-sh),0 0 0 1px var(--line)}
 .smp h3{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin:14px 0 4px}
 .smp ul{margin:0;padding-left:20px}.smp li{margin:2px 0}
 .smp p{margin:14px 0 0}
+/* model view */
+.mtabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.mtabs button{border:1px solid var(--line);background:var(--sheet);color:var(--ink-2);border-radius:999px;padding:7px 14px;font:600 13px/1 var(--f-body);cursor:pointer}
+.mtabs button[aria-selected="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.mbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-2)}
+.mleg span{display:inline-flex;align-items:center;gap:6px}
+.mdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;background:var(--ink-3)}
+.mdot.c-done{background:var(--pass)}.mdot.c-prog{background:var(--warn)}.mdot.c-open,.mdot.c-bad{background:var(--red)}.mdot.c-none{background:var(--ink-3)}
+.mwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:1000px){.mwrap{grid-template-columns:1fr}}
+.mstage{position:relative;overflow:hidden;width:min(100%,calc(78vh * var(--ar)));aspect-ratio:var(--ar);background:#696b66;border-radius:var(--r-lg);box-shadow:var(--card-sh);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.mstage:active{cursor:grabbing}
+.mcan{position:absolute;left:0;top:0;height:100%;aspect-ratio:var(--ar);transform-origin:0 0;will-change:transform}
+@media (max-width:700px){.mstage{width:100%;aspect-ratio:min(var(--ar),1.05);max-height:none}.mpin.k-area .mp-l{font-size:11px}}
+.mcan img{display:block;width:100%;height:100%;pointer-events:none}
+.mmiss{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;font-weight:600}
+.mpin{position:absolute;transform:translate(-50%,-50%) scale(var(--is,1));transform-origin:center;display:flex;align-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer;z-index:2}
+.mp-d{width:13px;height:13px;border-radius:50%;background:var(--ink-3);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);flex:none}
+.mpin.c-done .mp-d{background:var(--pass)}.mpin.c-prog .mp-d{background:var(--warn)}.mpin.c-open .mp-d,.mpin.c-bad .mp-d{background:var(--red)}
+.mpin.k-area .mp-d{width:18px;height:18px;background:#16181d;border-color:#fff}
+.mpin.k-tp .mp-d{border-radius:3px;width:12px;height:12px}
+.mpin.ap .mp-d{border-style:dashed}
+.mp-l{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;background:rgba(22,24,29,.82);color:#fff;font:600 11px/1.2 var(--f-body);padding:2px 6px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s}
+.mpin.k-area .mp-l{opacity:1;font-size:12px}
+.mpin:hover .mp-l,.mpin:focus-visible .mp-l,.mpin.on .mp-l{opacity:1}
+.mpin.on .mp-d{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px rgba(215,20,26,.55)}
+.mpin:focus-visible{outline:none}.mpin:focus-visible .mp-d{outline:3px solid var(--info);outline-offset:2px}
+.mzoom{display:inline-flex;gap:4px;margin-left:6px}
+.mzoom button{min-width:34px;height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:700 15px/1 var(--f-body);cursor:pointer}
+.mside{background:var(--sheet);border-radius:var(--r-lg);box-shadow:var(--card-sh);padding:16px;max-height:78vh;overflow:auto}
+.mli{display:flex;flex-direction:column;gap:2px;margin:4px 0 10px}
+.mli button{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:6px 6px;border-radius:8px;cursor:pointer;color:var(--ink);font:inherit}
+.mli button:hover{background:var(--label)}
+.mli .t{font-weight:700;font-size:13.5px;white-space:nowrap}.mli .s{font-size:12.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard{position:relative}
+.mcard .ey{font-size:12px;color:var(--ink-3);font-weight:600}
+.mcard h2{margin:2px 30px 4px 0;font-size:20px;letter-spacing:-.01em}
+.mcard .ms{margin:0 0 10px;color:var(--ink-2);font-size:14px}
+.mcard .mx{position:absolute;top:-4px;right:-4px;border:0;background:none;color:var(--ink-2);padding:6px;cursor:pointer;border-radius:8px}
+.mkv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;margin:0 0 12px}
+.mkv span{color:var(--ink-3)}.mkv b{font-weight:600}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mcard .alist{margin:0 0 8px}
 </style>
 
 <header class="band">
@@ -1089,7 +1133,7 @@ function refCount(aid,skipCol,skipId){let n=0;["itrs","packs"].forEach(c=>S[c].f
 async function dropAsset(aid,col,id,st){if(!assets||!aid||st)return;if(refCount(aid,col,id))return;try{await assets.delete(aid)}catch(e){}}
 
 /* ---------- nav ---------- */
-const NAV=[["dash","Dashboard"],["itrs","ITRs"],["pressure","Pressure testing"],["survey","Surveying"],["packs","Job packs"],["drawings","Drawing register"],["mivs","MIV register"],["library","Procedures & registers"],["ncrs","NCRs"],["defects","Defects"],["attn","Needs attention"],["settings","Project setup"]];
+const NAV=[["dash","Dashboard"],["itrs","ITRs"],["pressure","Pressure testing"],["survey","Surveying"],["packs","Job packs"],["model","Model"],["drawings","Drawing register"],["mivs","MIV register"],["library","Procedures & registers"],["ncrs","NCRs"],["defects","Defects"],["attn","Needs attention"],["settings","Project setup"]];
 function navCount(k){if(k==="survey")return svItems().length||"";if(k==="pressure")return tpItems().length||"";if(k==="attn")return S.loaded?attnItems(S.itrs.map(r=>({r,x:itrState(r)}))).length:"";if(k==="library")return (sett().library||[]).length;if(k==="itrs")return S.itrs.length;if(k==="welds")return S.itrs.filter(r=>r.tpl==="M1.T092").length;if(k==="mivs")return S.mivs.length;if(k==="packs")return S.packs.length;if(k==="drawings")return S.packs.reduce((t,p)=>t+(p.docs||[]).length,0);
   if(k==="ncrs")return S.ncrs.filter(r=>r.status!=="Closed").length;if(k==="defects")return S.defects.filter(r=>r.status!=="Closed").length;return ""}
 function renderNav(){const cur=S.view==="pack"?"packs":PT_VIEWS.includes(S.view)?"pressure":S.view;
@@ -1105,7 +1149,7 @@ function render(){
   renderNav();
   const a=document.activeElement,aid=a&&a.id,sel=a&&a.selectionStart;
   const v=$("#view");
-  v.innerHTML=({dash:viewDash,itrs:viewItrs,welds:viewWelds,pressure:viewPressure,ptpid:viewPtPids,survey:viewSurvey,attn:viewAttn,packs:viewPacks,pack:viewPack,drawings:viewDrawings,mivs:viewMivs,ncrs:viewNcrs,defects:viewDefects,library:viewLibrary,settings:viewSettings}[S.view]||viewDash)();
+  v.innerHTML=({dash:viewDash,itrs:viewItrs,welds:viewWelds,pressure:viewPressure,ptpid:viewPtPids,survey:viewSurvey,attn:viewAttn,packs:viewPacks,model:viewModel,pack:viewPack,drawings:viewDrawings,mivs:viewMivs,ncrs:viewNcrs,defects:viewDefects,library:viewLibrary,settings:viewSettings}[S.view]||viewDash)();
   drawQRs(v);
   if(aid&&!$("#drawer").contains(a)){const n=document.getElementById(aid);if(n&&n!==a){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
 }
@@ -1493,7 +1537,7 @@ function viewPack(){
     return '<details class="grp" data-grp="'+esc(k)+'"'+(op?" open":"")+'>'+typeHead(t,xs)+'<div class="alist">'+xs.map(itrBtn).join("")+'</div></details>'}).join("")+'</div>',!q0&&itrs.length>0);
   add("ps-contacts","Contacts",'<div class="notes">'+notesHtml(p.contacts)+'</div>',!q0&&!!(p.contacts||"").trim());
   if(S.canEdit&&!q0)add("ps-qr","QR code",qrPanel(p),true);
-  let h='<div class="phero"><div style="min-width:0"><div class="ey">Area job pack · '+esc(st.project)+'</div><h1>'+esc(p.name)+'</h1></div><div class="toolbar" style="margin:0">'+(S.canWrite?'<button class="btn ghost sm" data-act="nav" data-v="packs">'+icon("back")+'All packs</button>':"")+(S.canEdit?'<button class="btn sm" style="background:#fff;color:#141414;border-color:#fff" data-act="open" data-c="packs" data-id="'+p.id+'">Edit pack</button>':"")+'</div></div>';
+  let h='<div class="phero"><div style="min-width:0"><div class="ey">Area job pack · '+esc(st.project)+'</div><h1>'+esc(p.name)+'</h1></div><div class="toolbar" style="margin:0">'+(()=>{const M=mdl();const mv=M&&M.views.find(x=>x.area===p.area);return mv?'<button class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.45)" data-act="mview" data-v="'+esc(mv.id)+'">Model view</button>':""})()+(S.canWrite?'<button class="btn ghost sm" data-act="nav" data-v="packs">'+icon("back")+'All packs</button>':"")+(S.canEdit?'<button class="btn sm" style="background:#fff;color:#141414;border-color:#fff" data-act="open" data-c="packs" data-id="'+p.id+'">Edit pack</button>':"")+'</div></div>';
   if(d.length>6||(p.bolts||[]).length>6)h+='<div class="toolbar" style="margin:14px 0 0">'+searchBoxId("pq","Find a drawing, line no. or bolt size",S.pq)+'</div>';
   h+='<div class="jump">'+secs.map(s=>'<button data-act="jump" data-v="'+s.id+'">'+esc(s.label.replace(/ · \d+$/,""))+'</button>').join("")+'</div>';
   h+=secs.map(s=>'<section class="psec" id="'+s.id+'"><h2 class="sec">'+esc(s.label)+'</h2>'+s.html+'</section>').join("");
@@ -2027,6 +2071,12 @@ document.addEventListener("click",async e=>{
   if(a==="nav"){if(S.view!==b.dataset.v)S.openGrp={};S.view=b.dataset.v;S.q="";S.setDraft=null;render();window.scrollTo(0,0);return}
   if(a==="goto"){if(S.view!==b.dataset.v)S.openGrp={};S.view=b.dataset.v;S.q="";if(b.dataset.f)S.fil.itr=b.dataset.f;render();window.scrollTo(0,0);return}
   if(a==="gopack"){const ok=S.draft?await flush():true;if(S.draft&&!ok&&!S.closeArmed){toast("Not saved yet. Check your signal.",true);return}closeDrawer();S.view="pack";S.packSlug=b.dataset.v;S.pq="";render();window.scrollTo(0,0);return}
+  if(a==="mview"){S.mv=b.dataset.v;S.mpin="";if(S.view!=="model"){S.view="model";S.openGrp={}}render();return}
+  if(a==="mpin"){S.mpin=b.dataset.v&&b.dataset.v!==S.mpin?b.dataset.v:"";render();if(S.mpin&&innerWidth<1000){const c=document.querySelector(".mcard");if(c)c.scrollIntoView({block:"nearest"})}return}
+  if(a==="mlay"){S.mlay=S.mlay||{};S.mlay[b.dataset.v]=!S.mlay[b.dataset.v];render();return}
+  if(a==="mzoom"){const st=document.getElementById("mstage");if(!st)return;S.mz=S.mz||{};if(b.dataset.v==="0"){delete S.mz[st.dataset.mv];const c=document.getElementById("mcan");if(c){c.style.transform="none";c.style.setProperty("--is","1")}mInit();return}const r=st.getBoundingClientRect();mZoomAt(st,b.dataset.v==="in"?1.5:1/1.5,r.left+r.width/2,r.top+r.height/2);return}
+  if(a==="mitrs"){S.view="itrs";S.openGrp={};S.q=b.dataset.v;render();window.scrollTo(0,0);return}
+  if(a==="mtp"){S.view="pressure";S.openGrp={};S.tq=b.dataset.v;render();window.scrollTo(0,0);return}
   if(a==="jump"){const t=document.getElementById(b.dataset.v);if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
   if(a==="fil"){S.fil[b.dataset.k]=b.dataset.v;render();return}
   if(a==="dcat"){S.dcat=b.dataset.v;render();return}
@@ -2134,8 +2184,96 @@ function openPicker(){S.dcol=null;S.draft=null;$("#scrim").hidden=false;const dr
   dr.querySelector(".x").focus()}
 function closePicker(){if(!S.draft&&!$("#drawer").hidden){$("#drawer").hidden=true;$("#scrim").hidden=true}}
 
+/* ---------- model (Navisworks screenshots with pins) ---------- */
+const mNorm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function mdl(){const m=sett().model;return m&&Array.isArray(m.views)&&m.views.length?m:null}
+function mCur(M){return M.views.find(v=>v.id===S.mv)||M.views[0]}
+function mItem(M,id){return (M.items||{})[id]||null}
+function mItrs(it){if(!it)return [];const q=(it.q||[it.tag]).map(mNorm).filter(Boolean);
+  return S.itrs.filter(r=>(it.scope!=="area"||r.area===it.area)&&q.some(t=>mNorm([r.tag,r.title,r.no].join(" ")).includes(t)))}
+function mStat(rs){let d=0,p=0;rs.forEach(r=>{const s=itrState(r).s;if(s==="Closed"||s==="FCS complete")d++;else if(s==="In progress")p++});
+  return {n:rs.length,d,p,o:rs.length-d-p,cls:!rs.length?"none":d===rs.length?"done":(d||p)?"prog":"open"}}
+function mTp(id){return tpItems().find(t=>t.tp===id)||null}
+function mTpFor(it){const q=(it.q||[it.tag]).map(mNorm).filter(t=>t.length>=5);return q.length?tpItems().filter(t=>q.some(x=>mNorm(t.desc+" "+t.lines).includes(x))):[]}
+function mLineNos(t){return [...new Set((String(t.lines||"").match(/PE1-(\d{4})/g)||[]).map(s=>s.slice(4)))]}
+function mWelds(t){const L=mLineNos(t);if(!L.length)return [];
+  return S.itrs.filter(r=>(r.tpl==="M1.T092"||r.tpl==="M1.T091")&&L.some(n=>new RegExp("(^|[^0-9])"+n+"([^0-9]|$)").test(String(r.tag||""))))}
+function mPinInfo(M,p){
+  if(/^area-/.test(p.id)){const a=(M.areas||{})[p.id]||{};const rs=a.area?S.itrs.filter(r=>r.area===a.area):[];return {k:"area",t:a.name||p.id,s:a.area||"",st:mStat(rs),a}}
+  if(/^TP-/.test(p.id)){const t=mTp(p.id);const r=t?tpRes(t):["open","Not tested"];return {k:"tp",t:p.id,s:t?t.desc:"",st:{cls:r[0]==="done"?"done":r[0]==="bad"?"bad":"open"},tp:t}}
+  const it=mItem(M,p.id);const rs=mItrs(it);return {k:"eq",t:it?it.tag:p.id,s:it?it.name:"",st:mStat(rs),it,rs}}
+function mPins(M,v){const lay=S.mlay||{};return (v.pins||[]).filter(p=>{const k=/^area-/.test(p.id)?"area":/^TP-/.test(p.id)?"tp":"eq";return !lay[k]})}
+function viewModel(){
+  const M=mdl();
+  let h=head("Model","Screenshots of the Navisworks model with the equipment and test packs pinned. Tap a pin to see its ITRs, test pack and job pack.","");
+  if(!S.loaded)return h+loadingOr("");
+  if(!M)return h+emptyState("No model views yet","The model screenshots appear here once they are loaded.");
+  const v=mCur(M);
+  h+='<div class="mtabs" role="tablist" aria-label="Model views">'+M.views.map(x=>'<button role="tab" data-act="mview" data-v="'+esc(x.id)+'" aria-selected="'+(x.id===v.id)+'">'+esc(x.name)+'</button>').join("")+'</div>';
+  const lay=S.mlay||{};const cnt=k=>(v.pins||[]).filter(p=>(/^area-/.test(p.id)?"area":/^TP-/.test(p.id)?"tp":"eq")===k).length;
+  const lchip=(k,l)=>cnt(k)?'<button class="chip" data-act="mlay" data-v="'+k+'" aria-pressed="'+(!lay[k])+'">'+l+' <span class="mono">'+cnt(k)+'</span></button>':"";
+  h+='<div class="mbar"><div class="chips" style="margin:0">'+lchip("area","Areas")+lchip("eq","Equipment")+lchip("tp","Test packs")+'<span class="mzoom"><button data-act="mzoom" data-v="out" aria-label="Zoom out">−</button><button data-act="mzoom" data-v="in" aria-label="Zoom in">+</button><button data-act="mzoom" data-v="0">Fit</button></span></div><div class="mleg"><span><i class="mdot c-done"></i>All ITRs FCS complete</span><span><i class="mdot c-prog"></i>Under way</span><span><i class="mdot c-open"></i>Not started</span><span><i class="mdot c-none"></i>No ITRs yet</span></div></div>';
+  const pins=mPins(M,v);const sel=S.mpin&&(v.pins||[]).find(p=>p.id===S.mpin);
+  const ok=inCloud({aid:v.aid,st:v.st});
+  const z=(S.mz||{})[v.id]||{s:1,x:0,y:0};
+  let stage='<div class="mstage" id="mstage" data-mv="'+esc(v.id)+'" style="--ar:'+(v.w/v.h).toFixed(4)+'">'+
+    '<div class="mcan" id="mcan" style="transform:translate('+z.x+'px,'+z.y+'px) scale('+z.s+');--is:'+(1/z.s).toFixed(3)+'">'+
+    (ok?'<img src="'+esc(blobUrl(v.aid))+'" alt="'+esc(v.name+" model view")+'" draggable="false">':'<div class="mmiss">This picture is not in the cloud yet. Run the Import page with the DESAL PROJECT BELMONT folder to load it.</div>')+
+    pins.map(p=>{const I=mPinInfo(M,p);return '<button class="mpin k-'+I.k+' c-'+I.st.cls+(p.c==="approx"?" ap":"")+(sel&&sel.id===p.id?" on":"")+'" style="left:'+p.x+'%;top:'+p.y+'%" data-act="mpin" data-v="'+esc(p.id)+'" aria-label="'+esc(I.t+(I.s?" – "+I.s:""))+'"><span class="mp-d"></span><span class="mp-l">'+esc(I.k==="tp"?I.t.replace(/^TP-/,"").replace(/-001$/,""):I.t)+'</span></button>'}).join("")+
+    '</div></div>';
+  requestAnimationFrame(mInit);
+  h+='<div class="mwrap">'+stage+'<aside class="mside">'+(sel?mCard(M,sel):mList(M,v,pins))+'</aside></div>';
+  h+='<p class="hint">From '+esc(M.source||"the Navisworks model")+(M.dated?", captured "+esc(M.dated):"")+'. '+(v.sub?esc(v.sub)+' ':'')+'Pins with a dashed ring are placed from the layout drawing and not yet confirmed on site. The model is for finding things; always work to the issued drawings.</p>';
+  return h}
+function mList(M,v,pins){
+  if(!pins.length)return '<p class="hint" style="margin:0">Nothing pinned in this view.</p>';
+  const groups=[["area","Areas"],["eq","Equipment"],["tp","Test packs"]];
+  let h='<h2 class="sec" style="margin:0 0 6px">In this view</h2><p class="hint" style="margin:0 0 10px">Tap a pin or a name.</p>';
+  groups.forEach(([k,l])=>{const xs=pins.map(p=>[p,mPinInfo(M,p)]).filter(([p,I])=>I.k===k);if(!xs.length)return;
+    h+='<div class="cat-h">'+l+' · '+xs.length+'</div><div class="mli">'+xs.map(([p,I])=>'<button data-act="mpin" data-v="'+esc(p.id)+'"><i class="mdot c-'+I.st.cls+'"></i><span class="t">'+esc(I.t)+'</span><span class="s">'+esc(I.s||"")+'</span></button>').join("")+'</div>'});
+  return h}
+function mCard(M,p){const I=mPinInfo(M,p);
+  let h='<div class="mcard"><button class="mx" data-act="mpin" data-v="" aria-label="Close">'+icon("x",16)+'</button>';
+  h+='<div class="ey">'+(I.k==="area"?"Area":I.k==="tp"?"Test pack":"Equipment")+(p.c==="approx"?" · location from drawing":"")+'</div><h2>'+esc(I.t)+'</h2>'+(I.s?'<p class="ms">'+esc(I.s)+'</p>':"");
+  if(I.k==="eq"){const it=I.it||{};const st=I.st;
+    h+='<div class="mkv"><span>Area</span><b>'+esc(it.area||"—")+'</b><span>ITRs</span><b>'+(st.n?st.d+' of '+st.n+' FCS complete'+(st.p?' · '+st.p+' under way':''):'None yet')+'</b></div>';
+    if(I.rs.length)h+='<div class="alist">'+I.rs.slice(0,6).map(r=>{const x=itrState(r);return '<button class="aitem" data-act="open" data-c="itrs" data-id="'+r.id+'"><span class="flag">'+esc(r.tpl)+'</span><span><span class="t">'+esc(r.title||r.no)+'</span><br><span class="s">'+esc(x.s)+'</span></span></button>'}).join("")+'</div>';
+    const tps=mTpFor(it);if(tps.length)h+='<div class="cat-h">Test packs</div><div class="mli">'+tps.map(t=>'<button data-act="mtp" data-v="'+esc(t.tp)+'"><i class="mdot c-'+(tpRes(t)[0]==="done"?"done":"open")+'"></i><span class="t">'+esc(t.tp)+'</span><span class="s">'+esc(tpRes(t)[1])+'</span></button>').join("")+'</div>';
+    h+='<div class="mact">'+(I.rs.length?'<button class="btn sm" data-act="mitrs" data-v="'+esc(it.tag||"")+'">All '+I.rs.length+' ITRs</button>':"")+(it.pack?'<button class="btn sm ghost" data-act="gopack" data-v="'+esc(it.pack)+'">Job pack</button>':"")+'</div>'}
+  else if(I.k==="tp"){const t=I.tp;
+    if(!t)h+='<p class="hint">This test pack is no longer in the register.</p>';
+    else{const w=mWelds(t);const wd=w.filter(r=>{const s=itrState(r).s;return s==="Closed"||s==="FCS complete"}).length;
+      h+='<div class="mkv"><span>Result</span><b>'+esc(tpRes(t)[1]+(t.date?" "+t.date:""))+'</b>'+(t.test?'<span>Test pressure</span><b class="mono">'+esc(t.test)+' bar.g</b>':"")+(t.lines?'<span>Lines</span><b>'+esc(t.lines)+'</b>':"")+(t.pids?'<span>P&amp;IDs</span><b>'+esc(t.pids)+'</b>':"")+'<span>Welds on these lines</span><b>'+(w.length?wd+' of '+w.length+' ITRs FCS complete':'None logged')+'</b></div>';
+      h+='<div class="mact"><button class="btn sm" data-act="mtp" data-v="'+esc(t.tp)+'">Open test pack</button></div>'}}
+  else{const a=I.a||{};const st=I.st;const tv=(M.views||[]).find(x=>x.area===a.area&&x.id!==mCur(M).id);
+    h+='<div class="mkv"><span>ITRs</span><b>'+(st.n?st.d+' of '+st.n+' FCS complete'+(st.p?' · '+st.p+' under way':''):'None yet')+'</b></div>';
+    h+='<div class="mact">'+(tv?'<button class="btn sm" data-act="mview" data-v="'+esc(tv.id)+'">Show '+esc(tv.name)+'</button>':"")+(a.pack?'<button class="btn sm ghost" data-act="gopack" data-v="'+esc(a.pack)+'">Job pack</button>':"")+'</div>'}
+  return h+'</div>'}
+function mApply(){const c=document.getElementById("mcan"),st=document.getElementById("mstage");if(!c||!st)return;const z=(S.mz||{})[st.dataset.mv];if(!z)return;
+  c.style.transform="translate("+z.x+"px,"+z.y+"px) scale("+z.s+")";c.style.setProperty("--is",(1/z.s).toFixed(3))}
+function mZoomAt(st,f,cx,cy){S.mz=S.mz||{};const id=st.dataset.mv;const z=S.mz[id]||(S.mz[id]={s:1,x:0,y:0});
+  const ns=Math.min(8,Math.max(1,z.s*f));const r=st.getBoundingClientRect();const px=cx-r.left,py=cy-r.top;
+  z.x=px-(px-z.x)*ns/z.s;z.y=py-(py-z.y)*ns/z.s;z.s=ns;mClamp(st,z);mApply()}
+function mClamp(st,z){const r=st.getBoundingClientRect(),c=document.getElementById("mcan");const cw=(c?c.offsetWidth:r.width)*z.s,ch=r.height*z.s;
+  z.x=cw<=r.width?(r.width-cw)/2:Math.min(0,Math.max(r.width-cw,z.x));z.y=Math.min(0,Math.max(r.height-ch,z.y))}
+function mInit(){const st=document.getElementById("mstage");if(!st)return;S.mz=S.mz||{};const id=st.dataset.mv;if(S.mz[id])return;const z={s:1,x:-1e6,y:0};
+  const c=document.getElementById("mcan");if(c&&c.offsetWidth>st.clientWidth+2){z.x=(st.clientWidth-c.offsetWidth)/2;S.mz[id]=z;mApply()}}
+(function(){const P=new Map();let drag=null,moved=0,pinch=null;
+  document.addEventListener("wheel",e=>{const st=e.target.closest&&e.target.closest("#mstage");if(!st)return;e.preventDefault();mZoomAt(st,e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+  document.addEventListener("pointerdown",e=>{const st=e.target.closest&&e.target.closest("#mstage");if(!st||e.target.closest(".mzoom"))return;
+    P.set(e.pointerId,{x:e.clientX,y:e.clientY});S.mz=S.mz||{};const z=S.mz[st.dataset.mv]||(S.mz[st.dataset.mv]={s:1,x:0,y:0});
+    if(P.size===1){drag={st,z,x:e.clientX,y:e.clientY,ox:z.x,oy:z.y};moved=0}
+    else if(P.size===2){const [a,b]=[...P.values()];pinch={st,d:Math.hypot(a.x-b.x,a.y-b.y)};drag=null}});
+  document.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&P.size===2){const [a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch.d>0){mZoomAt(pinch.st,d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);moved=99}pinch.d=d;return}
+    if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(drag.z.s>1&&moved>3){drag.z.x=drag.ox+dx;drag.z.y=drag.oy+dy;mClamp(drag.st,drag.z);mApply();e.preventDefault()}}});
+  const end=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null;if(!P.size)drag=null};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+  document.addEventListener("click",e=>{if(moved>6&&e.target.closest&&e.target.closest("#mstage")){e.stopPropagation();e.preventDefault();moved=0}},true);
+})();
+
 /* ---------- routing + boot ---------- */
-const VIEWS=["dash","attn","itrs","welds","pressure","ptpid","survey","packs","drawings","mivs","ncrs","defects","library"];
+const VIEWS=["dash","attn","itrs","welds","pressure","ptpid","survey","packs","model","drawings","mivs","ncrs","defects","library"];
 function hashView(){const h=String(location.hash||"");const m=h.match(/^#pack-([a-z0-9-]+)$/);if(m){S.view="pack";S.packSlug=m[1];return true}
   const v=h.replace(/^#/,"");if(VIEWS.includes(v)){S.view=v;return true}return false}
 function route(){if(hashView()){if(S.draft)closeDrawer();render();window.scrollTo(0,0)}}
