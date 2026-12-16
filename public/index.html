@@ -359,6 +359,15 @@ details.tpk[open]>summary{background:var(--label)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .svst{font-size:13px;color:var(--ink-2)}
 .svst.err{color:var(--red);font-weight:600}
+.cfbox{display:grid;gap:8px;margin:8px 16px 0;padding:12px 14px;border:1.5px solid var(--red);border-radius:10px;background:color-mix(in srgb,var(--red) 7%,transparent)}
+.cfbox span{font-size:14px;color:var(--ink-2)}
+.hbox{margin:18px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.hbox h4{margin:0 0 4px;font-size:15px}
+.hlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.hlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.binlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:420px;overflow:auto}
+.binlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.binlist small{display:block;color:var(--ink-2)}
 @media (max-width:600px){.seg button{min-height:44px;padding:6px 16px}.camb{min-height:44px}.cli{padding:14px 12px}}
 /* Phones: slimmer header that doesn't follow you down the page, and register tables become stacked cards instead of a sideways-scrolling table */
 @media (max-width:640px){
@@ -949,30 +958,96 @@ html.m3-lock{overflow:hidden}
 /* Cloud stand-in for the claude.ai runtime (window.claude.use: db, user, downloads, assets). */
 (function(){
 "use strict";
-const subs={};const docs={};let seq=0;let timer=null;let ready=null;
+const subs={};const docs={};const seqs={};let seq=0;let timer=null;let ready=null;
 window.__CLOUD_FILES=new Set();
+const PKEY="fcs-qa-pending-v1";
 function toLogin(r){if(r.status===401){location.href="/login";throw new Error("login")}return r}
-async function j(url,opt){const r=toLogin(await fetch(url,Object.assign({credentials:"same-origin"},opt||{})));if(!r.ok){let e={};try{e=await r.json()}catch(x){}const err=new Error(e.message||e.error||("HTTP "+r.status));err.code=e.error==="storage_full"?"quota_exceeded":"http_"+r.status;throw err}return r.json()}
-function colKey(c){return c}
+// A save that can't reach the server (no signal, server waking up) is "offline": it is kept on the phone and sent later.
+function offlineErr(){const e=new Error("offline");e.code="offline";return e}
+async function j(url,opt,queueable){let r;
+  const down=()=>{if(queueable)return offlineErr();const e=new Error("no connection");e.code="no_connection";return e};
+  try{r=await fetch(url,Object.assign({credentials:"same-origin"},opt||{}))}catch(x){throw down()}
+  if(r.status===401&&queueable){const e=new Error("login");e.code="login";throw e}
+  toLogin(r);if(r.status===502||r.status===503||r.status===504)throw down();
+  if(!r.ok){let e={};try{e=await r.json()}catch(x){}const err=new Error(e.message||e.error||("HTTP "+r.status));
+    err.code=e.error==="storage_full"?"quota_exceeded":e.error==="conflict"?"conflict":"http_"+r.status;
+    if(e.error==="conflict"){err.seq=e.seq;err.data=e.data;err.deleted=e.deleted;err.updatedAt=e.updatedAt}throw err}
+  return r.json()}
+const K=(c,id)=>c+"/"+id;
+const own={};// newest version this phone itself wrote, per record
+const bump=(k,s)=>{if(s!=null&&(seqs[k]==null||s>seqs[k]))seqs[k]=s};
 function emit(c){(subs[c]||[]).forEach(s=>{try{s()}catch(e){console.error(e)}})}
 function snapOf(c){const m=docs[c]||{};return{docs:Object.keys(m).map(id=>({id,data:()=>m[id],exists:true}))}}
-function apply(ch){const touched=new Set();ch.forEach(x=>{const m=docs[x.col]||(docs[x.col]={});if(x.deleted)delete m[x.id];else m[x.id]=x.data;touched.add(x.col)});touched.forEach(emit)}
-async function load(){const a=await j("/api/all");seq=a.seq;a.docs.forEach(d=>{(docs[d.col]||(docs[d.col]={}))[d.id]=d.data});window.__CLOUD_FILES=new Set(a.files);poll()}
+function setLocal(c,id,data,s){const m=docs[c]||(docs[c]={});if(data==null)delete m[id];else m[id]=data;if(s!=null)bump(K(c,id),s)}
+function apply(ch){const touched=new Set();ch.forEach(x=>{const k=K(x.col,x.id);if(pend[k])return;setLocal(x.col,x.id,x.deleted?null:x.data,x.seq);touched.add(x.col)});touched.forEach(emit)}
+// ---- saves waiting on this phone ----
+let pend={};try{pend=JSON.parse(localStorage.getItem(PKEY)||"{}")||{}}catch(e){pend={}}
+function savePend(){try{localStorage.setItem(PKEY,JSON.stringify(pend))}catch(e){}}
+// a queued save the server refused outright (too big, bad data) is set aside, never thrown away
+function park(p,why){try{const f=JSON.parse(localStorage.getItem("fcs-qa-failed-v1")||"[]");f.push(Object.assign({},p,{why,parkedAt:Date.now()}));localStorage.setItem("fcs-qa-failed-v1",JSON.stringify(f.slice(-50)))}catch(e){}}
+function note(detail){try{window.dispatchEvent(new CustomEvent("cloudsync",{detail}))}catch(e){}}
+let sending=false;
+const done=[];
+async function sendPending(){if(sending)return;const keys=Object.keys(pend);if(!keys.length)return;sending=true;let sent=0,overwrote=0;done.length=0;
+  const ok=(k,p,r)=>{bump(k,r.seq);own[k]=Math.max(own[k]||0,r.seq);if(pend[k]===p){delete pend[k];savePend()}sent++;done.push({c:p.c,id:p.id,seq:r.seq})};
+  try{for(const k of keys){const p=pend[k];if(!p)continue;
+      try{const base=own[k]!=null&&p.base!=null?Math.max(p.base,own[k]):p.base;ok(k,p,await rawPut(p.c,p.id,p.data,base))}
+      catch(e){
+        if(e.code==="conflict"){
+          if(pend[k]!==p)continue; // a newer save from this phone already replaced it
+          // changed on another device while this phone was offline: keep this phone's version, theirs stays in History
+          try{ok(k,p,await rawPut(p.c,p.id,p.data,null));overwrote++}catch(e2){if(e2.code==="offline"||e2.code==="login")break}}
+        else if(e.code==="offline"||e.code==="login")break;
+        else if(/^http_(400|413|422)$/.test(e.code||"")){if(pend[k]===p){park(p,e.message);delete pend[k];savePend()}note({failed:1,message:e.message})}
+        // anything else (server error, busy): keep it and try again later
+      }}}
+  finally{sending=false}
+  if(sent){note({sent,overwrote,left:Object.keys(pend).length,done:done.slice()});poll()}}
+window.addEventListener("online",()=>sendPending().catch(()=>{}));
+setInterval(()=>{if(Object.keys(pend).length&&navigator.onLine!==false)sendPending().catch(()=>{})},20000);
+async function load(){const a=await j("/api/all");seq=a.seq;a.docs.forEach(d=>setLocal(d.col,d.id,d.data,d.seq));window.__CLOUD_FILES=new Set(a.files);
+  // show this phone's unsent changes until they reach the server
+  Object.values(pend).forEach(p=>setLocal(p.c,p.id,p.data));sendPending().catch(()=>{});poll()}
 async function poll(){clearTimeout(timer);try{const c=await j("/api/changes?since="+seq);if(c.changes.length){seq=c.seq;apply(c.changes)}}catch(e){}timer=setTimeout(poll,document.hidden?60000:12000)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();sendPending().catch(()=>{})}});
 function onSnap(c,isDoc,id){return function(cb,err){const fire=isDoc?()=>{const m=docs[c]||{};cb({exists:id in m,data:()=>m[id]})}:()=>cb(snapOf(c));(subs[c]||(subs[c]=[])).push(fire);ready.then(fire,e=>err&&err(e));return()=>{subs[c]=(subs[c]||[]).filter(f=>f!==fire)}}}
-async function put(c,id,data){await j("/api/doc/"+c+"/"+encodeURIComponent(id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});(docs[c]||(docs[c]={}))[id]=JSON.parse(JSON.stringify(data));emit(c);poll()}
-async function del(c,id){await j("/api/doc/"+c+"/"+encodeURIComponent(id),{method:"DELETE"});if(docs[c])delete docs[c][id];emit(c);poll()}
+function rawPut(c,id,data,base){const h={"Content-Type":"application/json"};if(base!=null)h["x-base-seq"]=String(base);
+  return j("/api/doc/"+c+"/"+encodeURIComponent(id),{method:"PUT",headers:h,body:JSON.stringify(data)},true)}
+// opt.base: the version this save was based on (defaults to the newest this phone has seen)
+async function put(c,id,data,opt){const k=K(c,id);let base=opt&&"base" in opt?opt.base:(seqs[k]!=null?seqs[k]:null);const copy=JSON.parse(JSON.stringify(data));
+  // a version this phone wrote itself (e.g. sent later from the queue) is not someone else's change
+  if(base!=null&&own[k]!=null&&own[k]>base)base=own[k];
+  try{const r=await rawPut(c,id,data,base);if(pend[k]){delete pend[k];savePend()}setLocal(c,id,copy);bump(k,r.seq);own[k]=Math.max(own[k]||0,r.seq);emit(c);poll();return{seq:r.seq}}
+  catch(e){
+    if(e.code==="offline"||e.code==="login"){pend[k]={c,id,data:copy,base,at:Date.now()};savePend();setLocal(c,id,copy);emit(c);if(e.code==="login")setTimeout(()=>location.href="/login",1500);e.code="offline";throw e}
+    if(e.code==="conflict"){setLocal(c,id,e.deleted?null:e.data);seqs[k]=e.seq;emit(c)}
+    throw e}}
+async function del(c,id){await j("/api/doc/"+c+"/"+encodeURIComponent(id),{method:"DELETE"});const k=K(c,id);if(pend[k]){delete pend[k];savePend()}if(docs[c])delete docs[c][id];emit(c);poll()}
 const db={
-  collection(c){return{onSnapshot:onSnap(c,false),doc(id){return{set:d=>put(c,id,d),delete:()=>del(c,id),onSnapshot:onSnap(c,true,id)}}}},
-  doc(p){const [c,id]=p.split("/");return{set:d=>put(c,id,d),delete:()=>del(c,id),onSnapshot:onSnap(c,true,id)}}
+  collection(c){return{onSnapshot:onSnap(c,false),doc(id){return{set:(d,o)=>put(c,id,d,o),delete:()=>del(c,id),onSnapshot:onSnap(c,true,id)}}}},
+  doc(p){const [c,id]=p.split("/");return{set:(d,o)=>put(c,id,d,o),delete:()=>del(c,id),onSnapshot:onSnap(c,true,id)}}
 };
 const user={can:async()=>true,canEdit:async()=>true};
 const downloads={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=filename||"download";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:"saved"}}};
 const assets={
   async upload(blob,o){const t=(o&&o.type)||blob.type||"application/octet-stream";const r=await j("/api/assets?type="+encodeURIComponent(t),{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:blob});window.__CLOUD_FILES.add(r.id);return r},
   async list(){return j("/api/assets")},
-  async delete(id){await j("/api/assets/"+id,{method:"DELETE"});window.__CLOUD_FILES.delete(id)}
+  async delete(id){const r=await j("/api/assets/"+id,{method:"DELETE"});if(!r||!r.kept)window.__CLOUD_FILES.delete(id)}
+};
+const post=(u,b)=>j(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+// recycle bin, version history and backups (used by the app's History and Recycle bin screens)
+window.__cloud={
+  seqOf:(c,id)=>seqs[K(c,id)]!=null?seqs[K(c,id)]:null,
+  ownSeq:(c,id)=>own[K(c,id)]!=null?own[K(c,id)]:null,
+  pendingCount:()=>Object.keys(pend).length,
+  isPending:(c,id)=>!!pend[K(c,id)],
+  sendPending,
+  history:(c,id)=>j("/api/history/"+c+"/"+encodeURIComponent(id)),
+  version:hid=>j("/api/history/v/"+hid),
+  restoreVersion:async hid=>{const r=await post("/api/history/restore",{hid});poll();return r},
+  bin:()=>j("/api/bin"),
+  restoreBin:async(c,id)=>{const r=await post("/api/bin/restore",{col:c,id});poll();return r},
+  backup:()=>j("/api/backup/status")
 };
 ready=load();
 const caps={db,user,downloads,assets};
@@ -1208,8 +1283,8 @@ const LKEY="fcs-qa-local-v1";
 function localLoad(){try{const j=JSON.parse(localStorage.getItem(LKEY)||"{}");COLS.forEach(c=>S[c]=j[c]||[]);S.settings=j.settings||null}catch(e){}}
 function localSave(){try{const o={settings:S.settings};COLS.forEach(c=>o[c]=S[c]);localStorage.setItem(LKEY,JSON.stringify(o))}catch(e){}}
 function strip(r){const o=clone(r);delete o.id;return o}
-async function put(col,r){
-  if(db){await db.collection(col).doc(r.id).set(strip(r));return}
+async function put(col,r,opt){
+  if(db){return await db.collection(col).doc(r.id).set(strip(r),opt)}
   const i=S[col].findIndex(x=>x.id===r.id);if(i>=0)S[col][i]=clone(r);else S[col].push(clone(r));localSave();render()}
 async function del(col,id){
   if(db){await db.collection(col).doc(id).delete();return}
@@ -1217,8 +1292,12 @@ async function del(col,id){
 async function putSettings(o){
   if(db){await db.doc("settings/project").set(o);return}
   S.settings=o;localSave();render()}
-function errMsg(e){const c=e&&e.code;if(c==="invalid_argument")return "Not saved: you don't have permission to change this.";
-  if(c==="quota_exceeded")return "Not saved: storage is full. Delete old records to free space.";
+function errMsg(e){const c=e&&e.code;
+  if(c==="offline")return "Saved on this phone. It will send when you have signal.";
+  if(c==="no_connection")return "No connection. Check your signal and try again.";
+  if(c==="conflict")return "Not saved: this was changed on another device, so it has been refreshed. Make your change again.";
+  if(c==="invalid_argument")return "Not saved: you don't have permission to change this.";
+  if(c==="quota_exceeded")return "Not saved: storage is full. Use Check storage in Project setup to remove files no record uses.";
   if(c==="resource_exhausted")return "Not saved: too many saves at once. It will retry.";
   return "Not saved: no connection. It will save when you have signal."}
 function refCount(aid,skipCol,skipId){let n=0;["itrs","packs"].forEach(c=>S[c].forEach(r=>{if(c===skipCol&&r.id===skipId)return;
@@ -1834,7 +1913,7 @@ function qrPanel(p){const L=packLink(p);
    (downloads?'<div class="toolbar" style="margin:0"><button class="btn sm" data-act="qrsign" data-id="'+p.id+'">'+icon("dl")+'A4 QR sign (PNG)</button><button class="btn ghost sm" data-act="qronly" data-id="'+p.id+'">'+icon("dl")+'QR code only</button></div>':"")+'</div></div>'}
 
 function viewSettings(){
-  const st=S.setDraft||(S.setDraft=clone(sett()));if(!Array.isArray(st.team))st.team=clone(DEFAULTS.team);
+  const st=S.setDraft||(S.setOrig=clone(sett()),S.setDraft=clone(sett()));if(!Array.isArray(st.team))st.team=clone(DEFAULTS.team);
   const ro=S.canEdit?"":" readonly";
   let h=head("Project setup","Project details, project team, site areas and the welder register used on every ITR.",S.canEdit?'<button class="btn" data-act="saveset">Save setup</button>':"");
   h+='<div class="set-grid"><div><h2 class="sec">Project</h2><div class="fg">'+
@@ -1848,7 +1927,26 @@ function viewSettings(){
     (S.canEdit?'<button class="btn ghost sm" style="margin-top:10px" data-act="addw">'+icon("plus")+'Add welder</button>':"")+
     '<p class="hint">Choosing a welder on an M1.T092 ITR fills their accreditation number in automatically.</p></div></div>';
   if(assets&&S.canEdit)h+=storagePanel();
+  if(window.__cloud&&S.canEdit)h+=binPanel();
   return h}
+const COLNAME={itrs:"ITR",mivs:"MIV",ncrs:"NCR",defects:"Defect",packs:"Job pack",settings:"Project setup"};
+const dmyD=d=>{const m=String(d||"").match(/^(\d{4})-(\d\d)-(\d\d)/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(d||"")};
+function binPanel(){const b=S.bin||{};const bk=S.backup;
+  let h='<div style="margin-top:28px"><h2 class="sec">Recycle bin & backups</h2><div class="qrpanel" style="flex-direction:column;align-items:stretch;gap:10px">';
+  h+='<div>'+(bk&&bk.date?'<b>Last backup: '+esc(dmyD(bk.date))+'</b> · '+(bk.records||0)+' records · <a href="/api/backup/latest">Download all records</a>':'All records are backed up once a day and the last 35 days are kept.')+'</div>';
+  h+='<p class="hint" style="margin:0">Deleted records stay here for 90 days so they can be put back. Earlier versions of a record are under History when you open it.</p>';
+  if(b.loading)h+='<p class="hint" style="margin:0">Loading…</p>';
+  else if(b.err)h+='<p class="hint err" style="margin:0">'+esc(b.err)+'</p>';
+  else if(b.items){if(!b.items.length)h+='<div>The recycle bin is empty.</div>';
+    else h+='<ul class="binlist">'+b.items.map(x=>'<li><span><b>'+esc(x.no||x.id)+'</b> '+esc(x.title||"")+'<small>'+esc(COLNAME[x.col]||x.col)+' · deleted '+esc(dmy(x.deletedAt))+'</small></span>'+
+      (x.canRestore?'<button class="btn sm ghost" data-act="binrestore" data-c="'+esc(x.col)+'" data-id="'+esc(x.id)+'">Restore</button>':'<span class="hint">Can\'t be restored</span>')+'</li>').join("")+'</ul>'}
+  h+='<div class="toolbar" style="margin:0"><button class="btn ghost" data-act="binload">'+(b.items?"Refresh":"Show deleted records")+'</button></div>';
+  return h+'</div></div>'}
+async function binLoad(){S.bin={loading:true};render();
+  try{const [r,k]=await Promise.all([window.__cloud.bin(),window.__cloud.backup().catch(()=>null)]);S.bin={items:r.items||[]};if(k)S.backup=k}
+  catch(e){S.bin={err:"Couldn't load the recycle bin. Check your signal and try again."}}
+  render()}
+async function binRestore(c,id){try{await window.__cloud.restoreBin(c,id);toast("Restored");binLoad()}catch(e){toast(e&&e.message?e.message:errMsg(e),true)}}
 function referencedAids(){const set=new Set();const add=f=>{if(f&&f.aid&&!f.st)set.add(f.aid)};
   ["itrs","mivs","ncrs","defects","packs"].forEach(c=>S[c].forEach(r=>{(r.files||[]).forEach(add);(r.photos||[]).forEach(add);(r.docs||[]).forEach(add)}));
   (sett().welders||[]).forEach(w=>{if(w.certAid&&!w.certSt)set.add(w.certAid)});
@@ -1858,9 +1956,9 @@ function storagePanel(){const st=S.storage||{};const u=st.usage;
   let h='<div style="margin-top:28px"><h2 class="sec">Photo & file storage</h2><div class="qrpanel" style="flex-direction:column;align-items:stretch;gap:10px">';
   if(u){const pct=Math.min(100,Math.round(u.bytes/u.maxBytes*100));
     h+='<div><b>'+(u.bytes/1048576).toFixed(0)+' MB of '+(u.maxBytes/1048576).toFixed(0)+' MB used</b> · '+u.files+' files</div><div class="bar" style="height:12px"><i style="width:'+pct+'%;background:'+(pct>90?"var(--red)":pct>70?"var(--warn)":"var(--pass)")+'"></i></div>'}
-  else h+='<p class="hint" style="margin:0">Photos and files added in the app are stored here. Signed ITRs and drawings are kept in separate file stores, so they don\'t use this space.</p>';
+  else h+='<p class="hint" style="margin:0">Photos, signed ITRs, drawings and other files are all stored here. Check storage to find files no record uses. Deleted files are kept for 30 days before they are removed for good.</p>';
   if(st.orphans){const mb=st.orphans.reduce((t,a)=>t+(a.sizeBytes||0),0)/1048576;
-    h+=st.orphans.length?'<div><b>'+st.orphans.length+' unused files ('+mb.toFixed(0)+' MB)</b> aren\'t used by any ITR, MIV, NCR, defect, job pack or welder. They\'re old copies left after moving drawings and replacing weld maps and certificates.</div>'+
+    h+=st.orphans.length?'<div><b>'+st.orphans.length+' unused files ('+mb.toFixed(0)+' MB)</b> aren\'t used by any record, including the library, the 3D model and the recycle bin. They\'re old copies left after moving drawings and replacing weld maps and certificates.</div>'+
       (st.deleting?'<span class="busy">Deleting '+st.done+' of '+st.orphans.length+'…</span>':'<div class="toolbar" style="margin:0"><button class="btn '+(st.armed?"danger armed":"danger")+'" data-act="stdel">'+(st.armed?"Confirm: delete "+st.orphans.length+" unused files":"Delete "+st.orphans.length+" unused files")+'</button></div>')
       :'<div>No unused files. Everything stored is in use.</div>'}
   if(!st.deleting)h+='<div class="toolbar" style="margin:0"><button class="btn ghost" data-act="stcheck">'+(st.checking?"Checking…":"Check storage")+'</button></div>';
@@ -1908,8 +2006,9 @@ function blank(col){const st=sett();
 
 /* ---------- drawer + autosave ---------- */
 function openDrawer(col,rec){S.dcol=col;S.draft=clone(rec);S.armed=false;S.closeArmed=false;S.dirty=false;S.saveMsg="";S.saveErr=false;
+  S.base=window.__cloud?window.__cloud.seqOf(col,rec.id):undefined;S.conflict=null;S.hist=null;
   S.isNew=!S[col].some(r=>r.id===rec.id);$("#scrim").hidden=false;$("#drawer").hidden=false;drawDrawer(true)}
-function closeDrawer(){clearTimeout(saveT);$("#scrim").hidden=true;$("#drawer").hidden=true;S.draft=null;S.dcol=null;S.dirty=false;closeLb()}
+function closeDrawer(){clearTimeout(saveT);S.conflict=null;S.hist=null;$("#scrim").hidden=true;$("#drawer").hidden=true;S.draft=null;S.dcol=null;S.dirty=false;closeLb()}
 let saveT=null,saving=false,again=false;
 function setSave(msg,err){S.saveMsg=msg;S.saveErr=!!err;const e=$("#svst");if(e){e.textContent=msg;e.className="svst"+(err?" err":"")}}
 function markDirty(){if(!S.canWrite||!S.draft)return;S.dirty=true;S.closeArmed=false;setSave("Saving…");clearTimeout(saveT);saveT=setTimeout(flush,900)}
@@ -1921,10 +2020,15 @@ function validate(){const d=S.draft,c=S.dcol;
 async function flush(){clearTimeout(saveT);if(!S.draft||!S.dirty||!S.canWrite)return true;
   if(saving){again=true;return false}
   const err=validate();if(err){setSave(err,true);return false}
+  if(S.conflict){setSave("Not saved: choose which version to keep.",true);return false}
   saving=true;S.dirty=false;const c=S.dcol;const d=clone(S.draft);d.updatedAt=new Date().toISOString();setSave("Saving…");
-  try{await put(c,d);S.isNew=false;if(S.draft&&S.draft.id===d.id)S.draft.updatedAt=d.updatedAt;setSave("All changes saved · "+hhmm());
+  try{const res=await put(c,d,{base:S.base});if(res&&res.seq!=null&&S.draft&&S.draft.id===d.id)S.base=res.seq;
+    S.isNew=false;if(S.draft&&S.draft.id===d.id)S.draft.updatedAt=d.updatedAt;setSave("All changes saved · "+hhmm());
     const del=$("#drawer [data-act=delete]");if(!del&&S.draft)drawDrawer()}
-  catch(e){S.dirty=true;setSave(errMsg(e),true);clearTimeout(saveT);saveT=setTimeout(flush,8000)}
+  catch(e){
+    if(e&&e.code==="offline"){S.isNew=false;setSave(errMsg(e))}
+    else if(e&&e.code==="conflict"&&S.draft&&S.draft.id===d.id){S.dirty=true;S.conflict={seq:e.seq,data:e.data,deleted:e.deleted,at:e.updatedAt};setSave("Not saved: someone else changed this record since you opened it.",true);drawDrawer()}
+    else{S.dirty=true;setSave(errMsg(e),true);clearTimeout(saveT);saveT=setTimeout(flush,8000)}}
   saving=false;if(again){again=false;return flush()}return !S.dirty}
 async function done(){
   if(S.uploading){toast("Wait for the upload to finish.",true);return}
@@ -1933,6 +2037,27 @@ async function done(){
   if(ok){closeDrawer();render();return}
   if(S.closeArmed){closeDrawer();render();return}
   S.closeArmed=true;drawDrawer();toast("Not saved yet. Press Close again to close without saving.",true)}
+/* ---------- save conflicts + version history ---------- */
+const dmy=t=>{if(!t)return"";const x=new Date(t);return pad(x.getDate(),2)+"/"+pad(x.getMonth()+1,2)+"/"+x.getFullYear()+" "+pad(x.getHours(),2)+":"+pad(x.getMinutes(),2)};
+function conflictBox(){const c=S.conflict;if(!c)return"";
+  return '<div class="cfbox" role="alert"><b>'+(c.deleted?"This record was deleted on another device":"Someone else changed this record")+(c.at?" at "+esc(dmy(c.at)):"")+'.</b>'+
+    '<span>Your changes aren’t saved yet. Choose which version to keep. The other one stays in History, so nothing is lost.</span>'+
+    '<div class="toolbar" style="margin:0"><button class="btn" data-act="cfmine">Keep my version</button>'+(c.deleted?"":'<button class="btn ghost" data-act="cftheirs">Use their version</button>')+'</div></div>'}
+function histBox(){const h=S.hist;if(!h)return"";
+  let b='<div class="hbox"><h4>History</h4><p class="hint">Every earlier version of this record. Restoring one keeps the current version in this list too.</p>';
+  if(h.loading)return b+'<p class="hint">Loading…</p></div>';
+  if(h.err)return b+'<p class="hint err">'+esc(h.err)+'</p></div>';
+  if(!h.items.length)return b+'<p class="hint">No earlier versions yet. They are kept from 16/12/2026.</p></div>';
+  const g=[];h.items.forEach(v=>{const last=g[g.length-1];const t=new Date(v.savedAt).getTime();
+    if(last&&!v.deleted&&!last.v.deleted&&last.from-t<180000){last.from=t;last.n++}else g.push({v,from:t,n:1})});
+  return b+'<ul class="hlist">'+g.map(x=>{const v=x.v;return '<li><span>'+esc(dmy(v.savedAt))+(x.n>1?" · "+x.n+" saves":"")+(v.deleted?" · deleted":"")+(v.status?" · "+esc(v.status):"")+'</span><button class="btn sm ghost" data-act="hrestore" data-v="'+v.hid+'">Restore</button></li>'}).join("")+'</ul></div>'}
+async function histLoad(){if(!S.draft||!window.__cloud)return;S.hist={loading:true,items:[]};drawDrawer();
+  try{const r=await window.__cloud.history(S.dcol,S.draft.id);if(S.hist)S.hist={items:r.items||[]}}catch(e){if(S.hist)S.hist={items:[],err:"Couldn't load the history. Check your signal and try again."}}
+  if(S.draft){drawDrawer();const hb=$("#drawer .hbox");if(hb)hb.scrollIntoView({block:"start",behavior:"smooth"})}}
+async function histRestore(hid){if(!S.draft)return;if(S.dirty||saving){toast("Wait for your changes to save first.",true);return}
+  try{const v=await window.__cloud.version(hid);const r=await window.__cloud.restoreVersion(hid);
+    S.draft=Object.assign(clone(v.data||{}),{id:S.draft.id});S.base=r.seq;S.dirty=false;S.conflict=null;setSave("Earlier version restored · "+hhmm());toast("Earlier version restored");histLoad()}
+  catch(e){toast(errMsg(e),true)}}
 function drawDrawer(first){
   const dr=$("#drawer");if(!S.draft)return;const b=dr.querySelector(".dbody");const sc=b?b.scrollTop:0;
   const a=document.activeElement,aid=a&&dr.contains(a)?a.id:null,sel=a&&a.selectionStart;
@@ -1944,8 +2069,8 @@ function drawDrawer(first){
   else if(c==="packs"){no="Job pack · #pack-"+(d.slug||"");title=d.name||"New job pack";body=packForm(d,ro)}
   else{no=d.no+" · Defect";title=d.desc||"New defect";body=defForm(d,ro)}
   const can=!ro;
-  dr.innerHTML='<div class="dh"><div style="min-width:0"><div class="dno">'+esc(no)+(d.example?" · EXAMPLE":"")+'</div><h3>'+esc(title)+'</h3></div><button class="x" data-act="close" aria-label="Close">'+icon("x",18)+'</button></div><div class="dbody">'+body+'</div>'+
-    '<div class="dfoot">'+(can?'<button class="btn" data-act="close">'+(S.closeArmed?"Close without saving":"Done")+'</button><span id="svst" class="svst'+(S.saveErr?" err":"")+'">'+esc(S.saveMsg||(S.isNew?"Saves as you go":"All changes saved"))+'</span><span class="grow"></span>'+(S.isNew?"":'<button class="btn danger'+(S.armed?" armed":"")+'" data-act="delete">'+(S.armed?"Confirm delete":"Delete")+'</button>'):'<span class="hint">You have view-only access.</span><span class="grow"></span><button class="btn ghost" data-act="close">Close</button>')+'</div>';
+  dr.innerHTML='<div class="dh"><div style="min-width:0"><div class="dno">'+esc(no)+(d.example?" · EXAMPLE":"")+'</div><h3>'+esc(title)+'</h3></div><button class="x" data-act="close" aria-label="Close">'+icon("x",18)+'</button></div><div class="dbody">'+body+histBox()+'</div>'+conflictBox()+
+    '<div class="dfoot">'+(can?'<button class="btn" data-act="close">'+(S.closeArmed?"Close without saving":"Done")+'</button><span id="svst" class="svst'+(S.saveErr?" err":"")+'">'+esc(S.saveMsg||(S.isNew?"Saves as you go":"All changes saved"))+'</span><span class="grow"></span>'+(S.isNew||!window.__cloud?"":'<button class="btn ghost" data-act="hist">'+(S.hist?"Hide history":"History")+'</button>')+(S.isNew?"":'<button class="btn danger'+(S.armed?" armed":"")+'" data-act="delete">'+(S.armed?"Confirm delete":"Delete")+'</button>'):'<span class="hint">You have view-only access.</span><span class="grow"></span><button class="btn ghost" data-act="close">Close</button>')+'</div>';
   const nb=dr.querySelector(".dbody");nb.scrollTop=first?0:sc;drawQRs(dr);
   if(aid){const n=document.getElementById(aid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
   else if(first)dr.querySelector(".x").focus()}
@@ -2134,7 +2259,7 @@ async function qrOnly(p){const m=qrMatrix(packLink(p));if(!m||!downloads)return;
 /* ---------- actions ---------- */
 async function deleteDraft(){if(!S.armed){S.armed=true;drawDrawer();setTimeout(()=>{if(S.armed&&S.draft){S.armed=false;drawDrawer()}},4000);return}
   const d=S.draft,c=S.dcol;clearTimeout(saveT);S.dirty=false;
-  try{await del(c,d.id);toast("Deleted "+(d.no||d.name));closeDrawer();
+  try{await del(c,d.id);toast("Deleted "+(d.no||d.name)+". It can be put back from the recycle bin in Project setup.");closeDrawer();
     const own=(d.photos||[]).concat((d.files||[]).filter(f=>f.own),(d.docs||[]).filter(f=>f.own));
     for(const f of own)await dropAsset(f.aid,c,d.id,f.st);
     if(c==="packs"&&S.view==="pack")S.view="packs";render()}catch(e){toast(errMsg(e),true)}}
@@ -2184,6 +2309,10 @@ document.addEventListener("click",async e=>{
   if(a==="open"){const c=b.dataset.c,r=S[c].find(x=>x.id===b.dataset.id);if(r)openDrawer(c,r);return}
   if(a==="close"){done();return}
   if(a==="delete"){deleteDraft();return}
+  if(a==="hist"){if(S.hist){S.hist=null;drawDrawer()}else histLoad();return}
+  if(a==="hrestore"){histRestore(+b.dataset.v);return}
+  if(a==="cfmine"){const c=S.conflict;if(!c)return;S.base=c.deleted?null:c.seq;S.conflict=null;S.dirty=true;drawDrawer();flush();return}
+  if(a==="cftheirs"){const c=S.conflict;if(!c||!S.draft)return;S.draft=Object.assign(clone(c.data||{}),{id:S.draft.id});S.base=c.seq;S.conflict=null;S.dirty=false;setSave("Showing the latest version");drawDrawer();return}
   if(a==="res"){const it=S.draft.items[+b.dataset.i];it.res=it.res===b.dataset.v?"":b.dataset.v;drawDrawer();markDirty();return}
   if(a==="additem"){S.draft.items.push({t:"",type:"R",res:"",note:""});drawDrawer();markDirty();return}
   if(a==="rmitem"){const i=+b.dataset.i;S.draft.items.splice(i,1);(S.draft.photos||[]).forEach(p=>{if(p.item===i)p.item=null;else if(p.item>i)p.item--});drawDrawer();markDirty();return}
@@ -2218,6 +2347,8 @@ document.addEventListener("click",async e=>{
   if(a==="zip"){zipRecords(b.dataset.v);return}
   if(a==="agrpall"){const o=!!b.dataset.o;document.querySelectorAll("details.agrp").forEach(d=>{if(d.dataset.grp.indexOf(b.dataset.v+"|area|")===0){d.open=o;S.openGrp[d.dataset.grp]=o}});return}
   if(a==="stcheck"){storageCheck();return}
+  if(a==="binload"){binLoad();return}
+  if(a==="binrestore"){binRestore(b.dataset.c,b.dataset.id);return}
   if(a==="stdel"){storageDelete();return}
   if(a==="pick"){closePicker();openDrawer("itrs",blankItr(b.dataset.v));return}
   if(a==="pickclose"){closePicker();return}
@@ -2226,7 +2357,8 @@ document.addEventListener("click",async e=>{
   if(a==="addw"){S.setDraft.welders.push({name:"",acc:""});render();return}
   if(a==="rmw"){S.setDraft.welders.splice(+b.dataset.v,1);render();return}
   if(a==="saveset"){const s=clone(S.setDraft);s.welders=s.welders.filter(w=>w.name.trim());s.team=(s.team||[]).map(t=>({role:t.role.trim(),name:t.name.trim()})).filter(t=>t.name||t.role);s.areas=s.areas.map(x=>x.trim()).filter(Boolean);
-    try{await putSettings(s);S.settings=s;S.setDraft=null;toast("Project setup saved");render()}catch(err){toast(errMsg(err),true)}return}
+    const o=S.setOrig||{};const ns=clone(sett());Object.keys(s).forEach(k=>{if(JSON.stringify(s[k])!==JSON.stringify(o[k]))ns[k]=s[k]});
+    try{await putSettings(ns);S.settings=ns;S.setDraft=null;S.setOrig=null;toast("Project setup saved");render()}catch(err){toast(errMsg(err),true)}return}
 });
 document.addEventListener("click",e=>{const l=e.target.closest("label[for^=cam-],label[for=ph-cam]");if(l&&S.dirty)flush()},true);
 $("#scrim").addEventListener("click",()=>{if(S.draft)done();else closePicker()});
@@ -2782,6 +2914,12 @@ function mInit(){const st=document.getElementById("mstage");if(!st)return;S.mz=S
   document.addEventListener("click",e=>{if(moved>6&&e.target.closest&&e.target.closest("#mstage")){e.stopPropagation();e.preventDefault();moved=0}},true);
 })();
 
+/* ---------- unsaved changes + phone queue ---------- */
+window.addEventListener("beforeunload",e=>{if(S.dirty||saving||S.uploading){e.preventDefault();e.returnValue=""}});
+window.addEventListener("cloudsync",e=>{const d=e.detail||{};
+  (d.done||[]).forEach(x=>{if(S.draft&&S.dcol===x.c&&S.draft.id===x.id&&(S.base==null||x.seq>S.base))S.base=x.seq});
+  if(d.sent)toast("Sent "+d.sent+" change"+(d.sent>1?"s":"")+" saved on this phone"+(d.overwrote?". "+d.overwrote+" had also been changed on another device. That version is in History.":"."),false);
+  if(d.failed)toast("A change saved on this phone couldn't be sent: "+(d.message||"server error"),true)});
 /* ---------- routing + boot ---------- */
 const VIEWS=["dash","attn","itrs","welds","pressure","ptpid","survey","packs","model","drawings","mivs","ncrs","defects","library"];
 function hashView(){const h=String(location.hash||"");const m=h.match(/^#pack-([a-z0-9-]+)$/);if(m){S.view="pack";S.packSlug=m[1];return true}
